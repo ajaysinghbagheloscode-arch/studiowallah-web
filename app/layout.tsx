@@ -13,7 +13,7 @@ import { WishlistProvider } from "@/hooks/use-wishlist"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata = {
-  title: "GiftHub - Find the Perfect Gift",
+  title: "GiftGinnie - Find the Perfect Gift",
   description: "Discover unique and thoughtful gifts for every occasion",
     generator: 'v0.dev'
 }

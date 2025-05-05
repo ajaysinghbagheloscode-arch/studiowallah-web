@@ -66,7 +66,7 @@ export default function Header() {
                 className="flex items-center"
                 onClick={() => document.body.classList.remove("overflow-hidden")}
               >
-                <span className="text-xl font-bold">GiftHub</span>
+                <span className="text-xl font-bold">GiftGinnie</span>
               </Link>
             </div>
             <div className="mt-6 px-1">
@@ -153,7 +153,7 @@ export default function Header() {
           </SheetContent>
         </Sheet>
         <Link href="/" className="ml-4 md:ml-0 flex items-center">
-          <span className="text-xl font-bold">GiftHub</span>
+          <span className="text-xl font-bold">GiftGinnie</span>
         </Link>
         <nav className="mx-6 hidden md:flex items-center space-x-4 lg:space-x-6">
           {routes.map((route) => (
