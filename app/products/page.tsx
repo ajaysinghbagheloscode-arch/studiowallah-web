@@ -1,4 +1,5 @@
-import { Suspense } from "react"
+"use client"
+import { Suspense, useEffect, useState } from "react"
 import { Filter } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -7,13 +8,41 @@ import { ProductCard } from "@/components/product-card"
 import { ProductFilters } from "@/components/product-filters"
 import { ProductSort } from "@/components/product-sort"
 import { getProducts } from "@/lib/api"
+import { apiClient } from "@/utils/FetchNodeServices"
+import Pagination from '@mui/material/Pagination';
+import Stack from '@mui/material/Stack';
 
-export default async function ProductsPage({
+export default function ProductsPage({
   searchParams,
 }: {
   searchParams: { [key: string]: string | string[] | undefined }
 }) {
-  const products = await getProducts(searchParams)
+  // const products =  getProducts(searchParams)
+  const [products, setProducts] = useState([])
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);  
+
+  const handlePageChange = (e:any,value:number) => {
+    setPage(value);
+  };
+
+  const fetchProducts = async () => {
+    try {
+      const res = await apiClient("GET", `/api/product?pagination=true&page=${page}&limit=${6}}`, null);
+      // const res = await apiClient("GET", `/api/product`, null);
+      if (res.ok) {
+        const data = res?.data || []
+        setTotalPages(res.totalPages)
+        setProducts(data)
+        // setFilteredProducts(data)
+      }
+    } catch (error) {
+      console.error("Failed to fetch products", error)
+    }
+  }
+  useEffect(() => {
+    fetchProducts()
+  }, [page])
 
   return (
     <div className="container px-4 md:px-6 py-6">
@@ -37,12 +66,40 @@ export default async function ProductsPage({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <Suspense fallback={<ProductSkeletons count={9} />}>
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
+            {products?.length>0?(products.map((product) => (
+                <ProductCard key={product._id} product={product} />
+              ))):(<ProductSkeletons count={6} />)}
+              
             </Suspense>
+           
           </div>
+          
         </div>
+        <div className="flex justify-end">
+            <Stack spacing={2}>
+              <Pagination
+                count={totalPages}
+                page={page}
+                onChange={handlePageChange}
+                variant="outlined"
+                shape="rounded"
+                sx={{
+                  '& .MuiPaginationItem-root': {
+                    color: '#1976d2',
+                    borderColor: '#1976d2',
+                  },
+                  '& .Mui-selected': {
+                    backgroundColor: '#1976d2',
+                    color: '#fff',
+                    borderColor: '#1976d2',
+                  },
+                  '& .MuiPaginationItem-root:hover': {
+                    backgroundColor: '#e3f2fd',
+                  },
+                }}
+              />
+            </Stack>
+          </div>
       </div>
     </div>
   )

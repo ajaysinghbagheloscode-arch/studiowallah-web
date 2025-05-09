@@ -1,4 +1,6 @@
-import { Suspense } from "react"
+"use client"
+
+import { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Gift, Search, ShoppingBag, Star } from "lucide-react"
 
@@ -10,10 +12,54 @@ import { CategoryCard } from "@/components/category-card"
 import { getFeaturedProducts } from "@/lib/api"
 import { getCategories } from "@/lib/api"
 import HeroSection from "@/components/hero-section"
+import { apiClient } from "@/utils/FetchNodeServices"
 
-export default async function Home() {
-  const featuredProducts = await getFeaturedProducts()
-  const categories = await getCategories()
+export default function Home() {
+  // const featuredProducts =  getFeaturedProducts()
+  const [products ,setProducts]= useState([])
+  const [giftforyou ,setGiftForYou] =useState([])
+  // const categories = await getCategories()
+   const [categories ,setCategories] = useState([])
+    const fetchCategory=async()=>{
+      try {
+        const response = await apiClient("GET", `/api/category`)
+        if(response.ok)
+        {
+          setCategories(response.data.slice(0, 5))
+        }else{
+          alert(response.message)
+        }
+      } catch (error: any) {
+        console.error(error.message);
+      }
+    }
+
+    const fetchProduct = async () => {
+      try {
+        const response = await apiClient("GET", `/api/product`);
+        if (response.ok) {
+          const giftProducts = response.data.filter((product: any) =>
+            product.variants?.some((variant: any) => variant.isGift === true)
+          );
+          setGiftForYou(giftProducts.slice(0, 4));
+    
+          const withoutGiftProducts = response.data.filter((product: any) =>
+            product.variants?.every((variant: any) => variant.isGift !== true)
+          );
+          setProducts(withoutGiftProducts.slice(0, 8));
+        } else {
+          alert(response.message);
+        }
+      } catch (error: any) {
+        console.error(error.message);
+      }
+    };
+    
+  
+    useEffect(()=>{
+     fetchCategory()
+     fetchProduct()
+    },[])
 
   return (
     <div className="flex flex-col gap-10 pb-20">
@@ -50,9 +96,12 @@ export default async function Home() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             <Suspense fallback={<CategorySkeletons count={5} />}>
-              {categories.map((category) => (
-                <CategoryCard key={category.id} category={category} />
-              ))}
+               {categories.length>0?(
+                 categories?.map((category) => (
+                  <CategoryCard key={category._id} category={category} />
+                ))
+               ):(<CategorySkeletons count={5} />)}
+             
             </Suspense>
           </div>
         </div>
@@ -62,7 +111,9 @@ export default async function Home() {
       <section className="container px-4 md:px-6 py-6">
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold tracking-tight">Featured Gifts</h2>
+            {/* <h2 className="text-2xl font-bold tracking-tight">Featured Gifts</h2> */}
+            <h2 className="text-2xl font-bold tracking-tight">Products</h2>
+
             <Link href="/products" className="flex items-center text-sm font-medium text-primary">
               View all products
               <ArrowRight className="ml-1 h-4 w-4" />
@@ -70,9 +121,34 @@ export default async function Home() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             <Suspense fallback={<ProductSkeletons count={8} />}>
-              {featuredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
+            {products?.length>0?(products?.map((product) => (
+                <ProductCard key={product._id} product={product} />
+              ))):(<ProductSkeletons count={8} />)}
+              
+            </Suspense>
+          </div>
+        </div>
+      </section>
+
+      {/* Gift For You Section */}
+      <section className="container px-4 md:px-6 py-6">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            {/* <h2 className="text-2xl font-bold tracking-tight">Featured Gifts</h2> */}
+            <h2 className="text-2xl font-bold tracking-tight">Gift For You</h2>
+
+            <Link href="/products" className="flex items-center text-sm font-medium text-primary">
+              View all products
+              <ArrowRight className="ml-1 h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            
+            <Suspense fallback={<ProductSkeletons count={4} />}>
+            {giftforyou?.length>0?(giftforyou?.map((product) => (
+                <ProductCard key={product._id} product={product} />
+              ))):(<ProductSkeletons count={4} />)}
+              
             </Suspense>
           </div>
         </div>

@@ -10,7 +10,7 @@ export function CategoryCard({ category }: CategoryCardProps) {
     <Link href={`/categories/${category.id}`} className="group flex flex-col items-center">
       <div className="overflow-hidden rounded-lg bg-muted">
         <img
-          src={category.images || "/placeholder.svg?height=200&width=200"}
+          src={category.image || "/placeholder.svg?height=200&width=200"}
           alt={category.name}
           className="h-[100px] w-full object-cover transition-transform group-hover:scale-105"
         />

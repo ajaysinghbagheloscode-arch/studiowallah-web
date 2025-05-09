@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react"
 import Link from "next/link"
 import { ChevronDown } from "lucide-react"
+import { apiClient } from "@/utils/FetchNodeServices"
 
 interface SubCategory {
   name: string
@@ -153,9 +154,39 @@ const categories: Category[] = [
 export function CategoryMegaMenu() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
-
-  const handleCategoryHover = (categoryName: string) => {
-    setActiveCategory(categoryName)
+  const [categories ,setCategories] = useState([])
+  const [subCategories,setSubCategories] = useState([])
+  const fetchCategory = async () => {
+    try {
+      const response = await apiClient("GET", `/api/category`)
+      if(response.ok)
+      {
+        console.log("CCCCCCCCCCCCCCCCCCCCC:",response.data)
+        setCategories(response.data)
+      }else{
+        alert(response.message)
+      }
+    } catch (error: any) {
+      console.error(error.message);
+    }
+  }
+  useEffect(function(){
+    fetchCategory()
+  },[])
+  const handleCategoryHover = async(id: string) => {
+    setActiveCategory(id)
+    try {
+      const response = await apiClient("GET", `/api/subCategory/${id}`)
+      if(response.ok)
+      {
+        console.log("CCCCCCCCCCCCCCCCCCCCC:",response.data)
+        setSubCategories(response.data)
+      }else{
+        alert(response.message)
+      }
+    } catch (error: any) {
+      console.error(error.message);
+    }
   }
 
   const handleMouseLeave = () => {
@@ -184,7 +215,7 @@ export function CategoryMegaMenu() {
             <div
               key={category.name}
               className="relative py-2 px-3"
-              onMouseEnter={() => handleCategoryHover(category.name)}
+              onMouseEnter={() => handleCategoryHover(category._id)}
             >
               <button className="flex items-center text-sm font-medium whitespace-nowrap">
                 {category.name}
@@ -199,12 +230,11 @@ export function CategoryMegaMenu() {
         <div className="absolute left-0 right-0 z-50 bg-background border-b shadow-lg" onMouseLeave={handleMouseLeave}>
           <div className="container py-6">
             <div className="grid grid-cols-4 gap-6">
-              {categories
-                .find((category) => category.name === activeCategory)
-                ?.subCategories.map((subCategory) => (
+              {subCategories.map((subCategory) => (
                   <Link
                     key={subCategory.name}
-                    href={subCategory.href}
+                    // href={subCategory.href}
+                    href={`/categories/${subCategory._id}`}
                     className="text-sm hover:text-primary hover:underline"
                     onClick={() => setActiveCategory(null)}
                   >

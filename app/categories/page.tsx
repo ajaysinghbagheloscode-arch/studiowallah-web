@@ -1,11 +1,33 @@
-import { Suspense } from "react"
+"use client"
+import { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getCategories } from "@/lib/api"
+import { apiClient } from "@/utils/FetchNodeServices"
 
-export default async function CategoriesPage() {
-  const categories = await getCategories()
+export default  function CategoriesPage() {
+  // const categories = await getCategories()
+  const [categories ,setCategories] = useState([])
+  const fetchCategory=async()=>{
+    try {
+      const response = await apiClient("GET", `/api/category`)
+      if(response.ok)
+      {
+        console.log("CCCCCCCCCCCCCCCCCCCCC:",response.data)
+        setCategories(response.data)
+      }else{
+        alert(response.message)
+      }
+    } catch (error: any) {
+      console.error(error.message);
+    }
+  }
+
+  useEffect(()=>{
+   fetchCategory()
+  },[])
+  
 
   return (
     <div className="container px-4 md:px-6 py-6">
@@ -18,13 +40,13 @@ export default async function CategoriesPage() {
           <Suspense fallback={<CategorySkeletons count={8} />}>
             {categories.map((category) => (
               <Link
-                key={category.id}
-                href={`/categories/${category.id}`}
+                key={category._id}
+                href={`/categories/${category._id}`}
                 className="group relative flex flex-col overflow-hidden rounded-lg border"
               >
                 <div className="aspect-square overflow-hidden bg-muted">
                   <img
-                    src={category.images || "/placeholder.svg?height=400&width=400"}
+                    src={category.image || "/placeholder.svg?height=400&width=400"}
                     alt={category.name}
                     className="object-cover w-full h-full transition-transform group-hover:scale-105"
                   />
