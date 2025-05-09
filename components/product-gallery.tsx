@@ -11,7 +11,7 @@ export function ProductGallery({ images }: ProductGalleryProps) {
   const [selectedImage, setSelectedImage] = useState(0)
 
   // If no images are provided, use a placeholder
-  const displayImages = images.length > 0 ? images : ["/placeholder.svg?height=600&width=600"]
+  const displayImages = images?.length > 0 ? images : ["/placeholder.svg?height=600&width=600"]
 
   return (
     <div className="space-y-4">
@@ -25,7 +25,7 @@ export function ProductGallery({ images }: ProductGalleryProps) {
         />
       </div>
       <div className="flex space-x-2 overflow-auto pb-2">
-        {displayImages.map((image, index) => (
+        {displayImages?.map((image, index) => (
           <button
             key={index}
             className={`relative h-20 w-20 cursor-pointer rounded-lg bg-muted ${

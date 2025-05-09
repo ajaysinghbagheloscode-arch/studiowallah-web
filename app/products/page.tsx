@@ -1,5 +1,6 @@
 "use client"
 import { Suspense, useEffect, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import { Filter } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -11,18 +12,16 @@ import { getProducts } from "@/lib/api"
 import { apiClient } from "@/utils/FetchNodeServices"
 import Pagination from '@mui/material/Pagination';
 import Stack from '@mui/material/Stack';
-
-export default function ProductsPage({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | string[] | undefined }
-}) {
+export default function ProductsPage() {
   // const products =  getProducts(searchParams)
+  // const { search } = useParams()
+  const searchParams = useSearchParams();
+  const query = searchParams.get("query") || ""
   const [products, setProducts] = useState([])
   const [totalPages, setTotalPages] = useState(1);
-  const [page, setPage] = useState(1);  
+  const [page, setPage] = useState(1);
 
-  const handlePageChange = (e:any,value:number) => {
+  const handlePageChange = (e: any, value: number) => {
     setPage(value);
   };
 
@@ -41,6 +40,8 @@ export default function ProductsPage({
     }
   }
   useEffect(() => {
+    console.log("BBBBBBBBBBBBNNNNNNNNNNNNN:",query)
+
     fetchProducts()
   }, [page])
 
@@ -66,40 +67,40 @@ export default function ProductsPage({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <Suspense fallback={<ProductSkeletons count={9} />}>
-            {products?.length>0?(products.map((product) => (
+              {products?.length > 0 ? (products.map((product) => (
                 <ProductCard key={product._id} product={product} />
-              ))):(<ProductSkeletons count={6} />)}
-              
+              ))) : (<ProductSkeletons count={6} />)}
+
             </Suspense>
-           
+
           </div>
-          
+
         </div>
         <div className="flex justify-end">
-            <Stack spacing={2}>
-              <Pagination
-                count={totalPages}
-                page={page}
-                onChange={handlePageChange}
-                variant="outlined"
-                shape="rounded"
-                sx={{
-                  '& .MuiPaginationItem-root': {
-                    color: '#1976d2',
-                    borderColor: '#1976d2',
-                  },
-                  '& .Mui-selected': {
-                    backgroundColor: '#1976d2',
-                    color: '#fff',
-                    borderColor: '#1976d2',
-                  },
-                  '& .MuiPaginationItem-root:hover': {
-                    backgroundColor: '#e3f2fd',
-                  },
-                }}
-              />
-            </Stack>
-          </div>
+          <Stack spacing={2}>
+            <Pagination
+              count={totalPages}
+              page={page}
+              onChange={handlePageChange}
+              variant="outlined"
+              shape="rounded"
+              sx={{
+                '& .MuiPaginationItem-root': {
+                  color: '#1976d2',
+                  borderColor: '#1976d2',
+                },
+                '& .Mui-selected': {
+                  backgroundColor: '#1976d2',
+                  color: '#fff',
+                  borderColor: '#1976d2',
+                },
+                '& .MuiPaginationItem-root:hover': {
+                  backgroundColor: '#e3f2fd',
+                },
+              }}
+            />
+          </Stack>
+        </div>
       </div>
     </div>
   )
