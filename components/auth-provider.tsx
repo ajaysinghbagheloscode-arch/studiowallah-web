@@ -28,13 +28,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   useEffect(() => {
-    // Check if user is logged in
-    const storedUser = localStorage.getItem("user")
+    const storedUser = localStorage.getItem("user");
     if (storedUser) {
-      setUser(JSON.parse(storedUser))
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+      } catch (error) {
+        console.error("Invalid JSON found in localStorage for key 'user':", error);
+        localStorage.removeItem("user"); // Galat data hata do
+      }
     }
-    setLoading(false)
-  }, [])
+    setLoading(false);
+  }, []);
+  
 
   const signIn = async (email: string, password: string) => {
     try {

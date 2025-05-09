@@ -53,7 +53,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-lg border bg-background">
-      <Link href={`/products/${product.id}`} className="aspect-square overflow-hidden bg-muted">
+      <Link href={`/products/${product._id}`} className="aspect-square overflow-hidden bg-muted">
         <img
           src={product.images[0] || "/placeholder.svg?height=400&width=400"}
           alt={product.title}
