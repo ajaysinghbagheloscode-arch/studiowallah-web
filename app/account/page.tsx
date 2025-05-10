@@ -24,9 +24,12 @@ const profileFormSchema = z.object({
 })
 
 export default function AccountPage() {
+  localStorage.get("userData").isVerified
   const [isLoading, setIsLoading] = useState(false)
   const { toast } = useToast()
-  const { user, signOut } = useAuth()
+  // const { user, signOut } = useAuth()
+
+  const [user ,setUser] = useState()
   const router = useRouter()
   const [isMounted, setIsMounted] = useState(false)
 
