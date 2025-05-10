@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
+import { apiClient } from "@/utils/FetchNodeServices"
 
 const formSchema = z.object({
   digit1: z.string().length(1, { message: "Required" }),
@@ -96,36 +97,70 @@ export default function VerifyEmailPage() {
       inputRefs[3].current?.focus()
     }
   }
-
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true)
-
-    // Combine the digits to form the verification code
+  
     const verificationCode = `${values.digit1}${values.digit2}${values.digit3}${values.digit4}`
-
+  
     try {
-      // This would be an API call in a real app
-      // For demo purposes, we'll simulate a successful verification
-      await new Promise((resolve) => setTimeout(resolve, 1500))
-
-      // Simulate verification success
-      toast({
-        title: "Email verified successfully",
-        description: "Your account has been verified. You can now log in.",
-      })
-
-      // Redirect to login page
-      router.push("/login")
+      const res = await apiClient("POST", "/api/auth/verify", {
+        otp: Number(verificationCode),
+      });
+  
+      if (res.ok) {
+        toast({
+          title: "Email verified successfully",
+          description: "Your account has been verified. You can now log in.",
+        });
+        router.push("/login");
+      } else {
+        toast({
+          title: "Verification failed",
+          description: res.message || "The verification code is incorrect. Please try again.",
+          variant: "destructive",
+        });
+      }
     } catch (error) {
       toast({
         title: "Verification failed",
-        description: "The verification code is incorrect. Please try again.",
+        description: "An error occurred during verification. Please try again.",
         variant: "destructive",
-      })
+      });
     } finally {
       setIsLoading(false)
     }
   }
+  
+
+  // const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  //   setIsLoading(true)
+
+  //   // Combine the digits to form the verification code
+  //   const verificationCode = `${values.digit1}${values.digit2}${values.digit3}${values.digit4}`
+
+  //   try {
+  //     // This would be an API call in a real app
+  //     // For demo purposes, we'll simulate a successful verification
+  //     await new Promise((resolve) => setTimeout(resolve, 1500))
+
+  //     // Simulate verification success
+  //     toast({
+  //       title: "Email verified successfully",
+  //       description: "Your account has been verified. You can now log in.",
+  //     })
+
+  //     // Redirect to login page
+  //     router.push("/login")
+  //   } catch (error) {
+  //     toast({
+  //       title: "Verification failed",
+  //       description: "The verification code is incorrect. Please try again.",
+  //       variant: "destructive",
+  //     })
+  //   } finally {
+  //     setIsLoading(false)
+  //   }
+  // }
 
   const handleResendCode = async () => {
     setResendDisabled(true)

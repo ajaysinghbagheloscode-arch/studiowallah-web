@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/hooks/use-auth"
+import { apiClient } from "@/utils/FetchNodeServices"
 
 const formSchema = z
   .object({
@@ -47,46 +48,82 @@ export default function RegisterPage() {
     },
   })
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  // async function onSubmit(values: z.infer<typeof formSchema>) {
+  //   setIsLoading(true)
+  //   try {
+  //     // In a real app, this would be an API call to register the user
+  //     // For now, we'll simulate a successful registration
+  //     await new Promise((resolve) => setTimeout(resolve, 1000))
+
+  //     // Register the user (this would store the user in the database in a real app)
+  //     const success = await register({
+  //       firstName: values.firstName,
+  //       lastName: values.lastName,
+  //       email: values.email,
+  //       phone: values.phone,
+  //     })
+
+  //     if (success) {
+  //       toast({
+  //         title: "Registration successful",
+  //         description: "Please verify your email to continue.",
+  //       })
+
+  //       // Redirect to email verification page
+  //       router.push(`/verify-email?email=${encodeURIComponent(values.email)}`)
+  //     } else {
+  //       toast({
+  //         title: "Registration failed",
+  //         description: "Something went wrong. Please try again.",
+  //         variant: "destructive",
+  //       })
+  //     }
+  //   } catch (error) {
+  //     toast({
+  //       title: "Registration failed",
+  //       description: "Something went wrong. Please try again.",
+  //       variant: "destructive",
+  //     })
+  //   } finally {
+  //     setIsLoading(false)
+  //   }
+  // }
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true)
     try {
-      // In a real app, this would be an API call to register the user
-      // For now, we'll simulate a successful registration
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      // Register the user (this would store the user in the database in a real app)
-      const success = await register({
-        firstName: values.firstName,
-        lastName: values.lastName,
+      const res = await apiClient("POST", "/api/auth/register", {
+        name: (values.firstName)+" "+(values.lastName),
         email: values.email,
         phone: values.phone,
-      })
-
-      if (success) {
+        password:values.password
+      });
+  
+      if (res.ok) {
         toast({
           title: "Registration successful",
           description: "Please verify your email to continue.",
-        })
-
-        // Redirect to email verification page
-        router.push(`/verify-email?email=${encodeURIComponent(values.email)}`)
+        });
+        router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
       } else {
         toast({
           title: "Registration failed",
-          description: "Something went wrong. Please try again.",
+          description: res.message || "Something went wrong. Please try again.",
           variant: "destructive",
-        })
+        });
       }
     } catch (error) {
+      console.error("Registration Error:", error);
       toast({
         title: "Registration failed",
         description: "Something went wrong. Please try again.",
         variant: "destructive",
-      })
+      });
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
   }
+  
 
   return (
     <div className="container max-w-md py-10">

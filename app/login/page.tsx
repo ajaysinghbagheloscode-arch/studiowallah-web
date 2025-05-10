@@ -13,11 +13,17 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/hooks/use-auth"
+import { apiClient } from "@/utils/FetchNodeServices"
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address" }),
+  phone: z.string()
+    .min(10, { message: "Phone number must be at least 10 digits" })
+    .max(15, { message: "Phone number must not exceed 15 digits" })
+    .regex(/^\d+$/, { message: "Phone number must contain only digits" }),
   password: z.string().min(6, { message: "Password must be at least 6 characters" }),
-})
+});
+
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -30,20 +36,34 @@ export default function LoginPage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
+      phone: "",
       password: "",
     },
-  })
+  });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true)
+
     try {
-      const success = await signIn(values.email, values.password)
-      if (success) {
+      // API call to login with email and password
+      const res = await apiClient("POST", "/api/auth/login", {
+        email: values.email,
+        phone: values.phone,
+        password: values.password,
+      })
+
+      // Check if the response is successful
+      if (res.ok) {
         toast({
           title: "Login successful",
           description: "Welcome back!",
         })
-        router.push("/")
+        
+        const userData = res.data  
+        localStorage.setItem("userData", JSON.stringify(userData))  // Storing user data in localStorage
+
+        router.push("/") 
       } else {
         toast({
           title: "Login failed",
@@ -62,6 +82,8 @@ export default function LoginPage() {
     }
   }
 
+
+
   return (
     <div className="container max-w-md py-10">
       <div className="space-y-6">
@@ -79,6 +101,20 @@ export default function LoginPage() {
                   <FormLabel>Email</FormLabel>
                   <FormControl>
                     <Input placeholder="example@email.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Mobile Number</FormLabel>
+                  <FormControl>
+                    <Input placeholder="626144..." {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

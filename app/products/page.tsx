@@ -40,8 +40,6 @@ export default function ProductsPage() {
     }
   }
   useEffect(() => {
-    console.log("BBBBBBBBBBBBNNNNNNNNNNNNN:",query)
-
     fetchProducts()
   }, [page])
 
