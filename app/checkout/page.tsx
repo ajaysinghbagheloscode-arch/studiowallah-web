@@ -17,6 +17,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useToast } from "@/hooks/use-toast"
 import { useCart } from "@/hooks/use-cart"
 import { useAuth } from "@/hooks/use-auth"
+import {useRazorpay} from 'react-razorpay';
+import { apiClient } from "@/utils/FetchNodeServices"
+import axios from "axios"
 
 const formSchema = z.object({
   firstName: z.string().min(2, { message: "First name must be at least 2 characters" }),
@@ -39,6 +42,7 @@ export default function CheckoutPage() {
   const { cartItems, subtotal, clearCart } = useCart()
   const { user } = useAuth()
   const router = useRouter()
+  const {Razorpay} = useRazorpay();
 
   const shipping = 5.99
   const tax = subtotal * 0.08
@@ -74,17 +78,44 @@ export default function CheckoutPage() {
 
     setIsLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      toast({
-        title: "Order placed successfully",
-        description: "Thank you for your order! You will receive a confirmation email shortly.",
-      })
-      clearCart()
-      router.push("/checkout/success")
+ try {
+     const {order}=await apiClient("POST", "/api/order",{addresId:'abc'});
+     const option = {
+         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+         amount: order.priceToPay,
+         currency: "INR",
+         name: "Gift Ginnie",
+         order_id: order.razorpayOrderId,
+         handler: async(res:any) => {
+          const data=await apiClient("POST", "/api/order/verify", res);
+          console.log(data)
+           router.push("/account/orders");
+           return;
+         },
+         redirect: true,
+         prefill: {
+           name: user?.firstName,
+           email: user?.email,
+           contact: user?.phone,
+         },
+         theme: {
+           color: "#F37254",
+         },
+       };
+       const razorpayInstance = new Razorpay(option);
+       razorpayInstance.open();
+ } catch (error) {
+     console.error("Error creating order:", error)
+     toast({
+       title: "Error",
+       description: "There was an error processing your order. Please try again.",
+       variant: "destructive",
+     })
+   }finally{
       setIsLoading(false)
-    }, 2000)
-  }
+   }
+  
+ }
 
   if (cartItems.length === 0) {
     return (
