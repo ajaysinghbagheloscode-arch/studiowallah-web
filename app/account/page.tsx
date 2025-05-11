@@ -15,6 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/hooks/use-auth"
 import { Separator } from "@/components/ui/separator"
+import { json } from "stream/consumers"
+import { apiClient } from "@/utils/FetchNodeServices"
 
 const profileFormSchema = z.object({
   firstName: z.string().min(2, { message: "First name must be at least 2 characters" }),
@@ -24,51 +26,118 @@ const profileFormSchema = z.object({
 })
 
 export default function AccountPage() {
-  localStorage.get("userData").isVerified
   const [isLoading, setIsLoading] = useState(false)
   const { toast } = useToast()
-  // const { user, signOut } = useAuth()
-
-  const [user ,setUser] = useState()
+  const [user, setUserData] = useState(null);
   const router = useRouter()
   const [isMounted, setIsMounted] = useState(false)
+  // const { user, signOut } = useAuth()
+
+  useEffect(() => {
+    const storedData = localStorage.getItem("userData");
+    if (storedData) {
+      setUserData(JSON.parse(storedData));
+    }
+  }, []);
+  
 
   useEffect(() => {
     setIsMounted(true)
   }, [])
+  const userNamesplit = user?.name?.split(" ")
 
   const form = useForm<z.infer<typeof profileFormSchema>>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
-      firstName: user?.firstName || "",
-      lastName: user?.lastName || "",
+      firstName:userNamesplit?.[0] || "",
+      lastName: userNamesplit?.[0] || "",
       email: user?.email || "",
       phone: user?.phone || "",
     },
   })
 
-  async function onSubmit(values: z.infer<typeof profileFormSchema>) {
-    setIsLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
+  useEffect(() => {
+    if (user) {
+      const userNamesplit = user.name?.split(" ") || [];
+      form.reset({
+        firstName: userNamesplit[0] || "",
+        lastName: userNamesplit[1] || "",
+        email: user.email || "",
+        phone: user.phone || "",
+      });
+    }
+  }, [user]);
+
+  async function onSubmit(values: z.infer<typeof profileFormSchema>) {
+    setIsLoading(true);
+  
+    try {
+      const body = {
+        name: values.firstName + " " + values.lastName,
+        email: values.email,
+        phone: values.phone,
+      };  
+      const response = await apiClient("PUT", "/api/user", body);
+  
+      if (response.ok) {
+        toast({
+          title: "Profile updated",
+          description: "Your profile has been updated successfully.",
+        });
+        // Optionally update localStorage
+        localStorage.setItem("userData", JSON.stringify(response.data));
+      } else {
+        toast({
+          title: "Update failed",
+          description: response.message || "Something went wrong.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error(error);
       toast({
-        title: "Profile updated",
-        description: "Your profile has been updated successfully.",
-      })
-      setIsLoading(false)
-    }, 1000)
+        title: "Error",
+        description: "Something went wrong while updating the profile.",
+        variant: "destructive",
+      });
+    }
+  
+    setIsLoading(false);
   }
+  
 
   if (!isMounted) {
     return null
   }
 
+  const signOut = async() =>{
+      try{
+        const res = await apiClient("POST", `/api/auth/logout`);
+        if(res.ok)
+        {
+          localStorage.removeItem("userData")
+          toast({
+            title: "logout Successfully",
+          })
+          router.push("/login")
+
+          setTimeout(() => {
+            window.location.reload()
+          }, 2000)        }
+      }catch(e)
+      {
+        toast({
+          title: "Something went wrong!",
+        })
+      }
+    }
+
   // Redirect if not logged in
-  if (!user) {
-    router.push("/login")
-    return null
-  }
+  // if (!user) {
+  //   router.push("/login")
+  //   return null
+  // }
 
   return (
     <div className="container px-4 md:px-6 py-6">
@@ -77,13 +146,13 @@ export default function AccountPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-4">
               <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center text-2xl font-semibold">
-                {user.firstName.charAt(0)}
+                {user?.name?.charAt(0)}
               </div>
               <div>
                 <h2 className="text-xl font-bold">
-                  {user.firstName} {user.lastName}
+                  {user?.name}
                 </h2>
-                <p className="text-sm text-muted-foreground">{user.email}</p>
+                <p className="text-sm text-muted-foreground">{user?.email}</p>
               </div>
             </div>
             <Separator />
@@ -215,13 +284,13 @@ export default function AccountPage() {
                   </div>
                   <div className="text-sm">
                     <p>
-                      {user.firstName} {user.lastName}
+                      {user?.name}
                     </p>
                     <p>123 Main St</p>
                     <p>Apt 4B</p>
                     <p>New York, NY 10001</p>
                     <p>United States</p>
-                    <p>{user.phone}</p>
+                    <p>{user?.phone}</p>
                   </div>
                 </div>
                 <div className="border rounded-lg p-4 flex items-center justify-center">

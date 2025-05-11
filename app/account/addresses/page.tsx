@@ -22,9 +22,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
+import { apiClient } from "@/utils/FetchNodeServices"
+import { Elsie_Swash_Caps } from "next/font/google"
 
 interface Address {
-  id: string
+  _id: string
   fullName: string
   addressLine1: string
   addressLine2?: string
@@ -37,7 +39,7 @@ interface Address {
 }
 
 export default function AddressesPage() {
-  const { user } = useAuth()
+  // const { user } = useAuth()
   const router = useRouter()
   const { toast } = useToast()
   const [addresses, setAddresses] = useState<Address[]>([])
@@ -46,49 +48,77 @@ export default function AddressesPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [currentAddress, setCurrentAddress] = useState<Address | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [user, setUserData] = useState(null);
 
   useEffect(() => {
-    if (!user) {
-      router.push("/login")
-      return
+    // if (!user) {
+    //   router.push("/login")
+    //   return
+    // }
+    const storedData = localStorage.getItem("userData");
+    if (storedData) {
+      setUserData(JSON.parse(storedData));
     }
 
     // Simulate fetching addresses
-    setTimeout(() => {
+    // setTimeout(() => {
       // Mock data
-      const mockAddresses: Address[] = [
-        {
-          id: "addr1",
-          fullName: `${user.firstName} ${user.lastName}`,
-          addressLine1: "123 Main St",
-          addressLine2: "Apt 4B",
-          city: "New York",
-          state: "NY",
-          zipCode: "10001",
-          country: "United States",
-          phone: user.phone || "123-456-7890",
-          isDefault: true,
-        },
-        {
-          id: "addr2",
-          fullName: `${user.firstName} ${user.lastName}`,
-          addressLine1: "456 Park Ave",
-          city: "Boston",
-          state: "MA",
-          zipCode: "02108",
-          country: "United States",
-          phone: user.phone || "123-456-7890",
-          isDefault: false,
-        },
-      ]
-      setAddresses(mockAddresses)
-      setIsLoading(false)
-    }, 1000)
-  }, [user, router])
+    //   const mockAddresses: Address[] = [
+    //     {
+    //       id: "addr1",
+    //       fullName: `${user.firstName} ${user.lastName}`,
+    //       addressLine1: "123 Main St",
+    //       addressLine2: "Apt 4B",
+    //       city: "New York",
+    //       state: "NY",
+    //       zipCode: "10001",
+    //       country: "United States",
+    //       phone: user.phone || "123-456-7890",
+    //       isDefault: true,
+    //     },
+    //     {
+    //       id: "addr2",
+    //       fullName: `${user.firstName} ${user.lastName}`,
+    //       addressLine1: "456 Park Ave",
+    //       city: "Boston",
+    //       state: "MA",
+    //       zipCode: "02108",
+    //       country: "United States",
+    //       phone: user.phone || "123-456-7890",
+    //       isDefault: false,
+    //     },
+    //   ]
+    //   setAddresses(mockAddresses)
+    //   setIsLoading(false)
+    // }, 1000)
+  }, [])
+
+  useEffect(() => {
+    const fetchAddresses = async () => {
+      try {
+        const res = await apiClient("GET", "/api/address");
+
+        if (res.ok) {
+          
+          setAddresses(res.addresses)
+          setIsLoading(false)
+
+        } else {
+          console.log("Failed to fetch addresses");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    };
+  
+    fetchAddresses();
+  }, []);
+  
+  
 
   const handleAddAddress = (values: AddressFormValues) => {
     const newAddress: Address = {
-      id: `addr${Date.now()}`,
+      _id: `addr${Date.now()}`,
       ...values,
     }
 
@@ -114,22 +144,24 @@ export default function AddressesPage() {
       setAddresses((prev) =>
         prev.map((addr) => ({
           ...addr,
-          isDefault: addr.id === currentAddress.id ? values.isDefault : false,
+          isDefault: addr._id === currentAddress._id ? values.isDefault : false,
         })),
       )
     } else {
-      setAddresses((prev) => prev.map((addr) => (addr.id === currentAddress.id ? { ...addr, ...values } : addr)))
+      setAddresses((prev) => prev.map((addr) => (addr._id === currentAddress._id ? { ...addr, ...values } : addr)))
     }
-
     setIsEditDialogOpen(false)
     setCurrentAddress(null)
   }
+  console.log("DDDDDDDDDDDD:",addresses)
 
-  const handleDeleteAddress = () => {
+
+  const handleDeleteAddress = async() => {
     if (!currentAddress) return
 
     // Don't allow deleting the default address if it's the only one
     if (currentAddress.isDefault && addresses.length === 1) {
+      
       toast({
         title: "Cannot delete default address",
         description: "You must have at least one address.",
@@ -140,7 +172,27 @@ export default function AddressesPage() {
       return
     }
 
-    setAddresses((prev) => prev.filter((addr) => addr.id !== currentAddress.id))
+    try {
+      const res = await apiClient("DELETE", `/api/address/${currentAddress._id}`);
+       if(res.ok)
+       {
+        toast({
+          title: "Address has been deleted successfully!",
+          // description: "You must have at least one address.",
+          variant: "destructive",
+        })
+        setIsDeleteDialogOpen(false)
+        setCurrentAddress(null)
+       }
+    } catch (error) {
+      toast({
+        title: error,
+        // description: "You must have at least one address.",
+        variant: "destructive",
+      })
+    }
+
+    setAddresses((prev) => prev.filter((addr) => addr._id !== currentAddress._id))
 
     // If we deleted the default address and there are other addresses, make the first one default
     if (currentAddress.isDefault && addresses.length > 1) {
@@ -173,13 +225,13 @@ export default function AddressesPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-4">
               <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center text-2xl font-semibold">
-                {user.firstName.charAt(0)}
+                {user?.name?.charAt(0)}
               </div>
               <div>
                 <h2 className="text-xl font-bold">
-                  {user.firstName} {user.lastName}
+                  {user?.name}
                 </h2>
-                <p className="text-sm text-muted-foreground">{user.email}</p>
+                <p className="text-sm text-muted-foreground">{user?.email}</p>
               </div>
             </div>
             <Separator />
@@ -241,7 +293,7 @@ export default function AddressesPage() {
                     <div className="flex justify-between items-start">
                       <div>
                         <h4 className="font-medium">{address.fullName}</h4>
-                        {address.isDefault && (
+                        {address?.isDefault && (
                           <Badge variant="outline" className="mt-1">
                             Default Address
                           </Badge>
@@ -309,9 +361,9 @@ export default function AddressesPage() {
             onSubmit={handleAddAddress}
             onCancel={() => setIsAddDialogOpen(false)}
             defaultValues={{
-              fullName: `${user.firstName} ${user.lastName}`,
+              fullName: `${user.name}`,
               phone: user.phone || "",
-              country: "United States",
+              country: "India",
               isDefault: addresses.length === 0,
             }}
           />

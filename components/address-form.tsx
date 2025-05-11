@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { useToast } from "@/hooks/use-toast"
+import { apiClient } from "@/utils/FetchNodeServices"
 
 const addressFormSchema = z.object({
   fullName: z.string().min(2, { message: "Full name must be at least 2 characters" }),
@@ -56,14 +57,21 @@ export function AddressForm({ defaultValues, onSubmit, onCancel, isEditing = fal
     setIsLoading(true)
     try {
       // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      onSubmit(values)
-      toast({
-        title: isEditing ? "Address updated" : "Address added",
-        description: isEditing
-          ? "Your address has been updated successfully."
-          : "Your address has been added successfully.",
-      })
+      const body = {fullName:values.fullName,addressLine1:values.addressLine1,addressLine2:values.addressLine2,city:values.city,state:values.state,
+        zipCode:values.zipCode,country:values.country,phone:values.phone,isDefault:values.isDefault,
+      }
+      const response = await apiClient("POST", "/api/address", body);
+      if(response.ok)
+      {
+        onSubmit(values)
+        toast({
+          title: isEditing ? "Address updated" : "Address added",
+          description: isEditing
+            ? "Your address has been updated successfully."
+            : "Your address has been added successfully.",
+        })
+      }
+      
     } catch (error) {
       toast({
         title: "Error",

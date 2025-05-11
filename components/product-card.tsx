@@ -88,7 +88,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <span className="text-xs text-muted-foreground ml-1">(24)</span>
         </div>
         <div className="flex items-center justify-between">
-          <p className="font-medium">${product.variants[0]?.price.toFixed(2)}</p>
+          <p className="font-medium">₹{product.variants[0]?.price.toFixed(2)}</p>
         </div>
         <Button size="sm" className="mt-2" onClick={handleAddToCart} disabled={isLoading}>
           {isLoading ? (
