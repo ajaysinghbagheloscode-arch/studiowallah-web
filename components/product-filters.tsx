@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
+import { apiClient } from "@/utils/FetchNodeServices"
 
 export function ProductFilters() {
   const router = useRouter()
@@ -24,6 +25,8 @@ export function ProductFilters() {
   const [selectedColors, setSelectedColors] = useState<string[]>(searchParams.get("colors")?.split(",") || [])
 
   const [isGift, setIsGift] = useState<boolean>(searchParams.get("isGift") === "true")
+  const [categories, setCategories] = useState([])
+
 
   const handleCategoryChange = (category: string) => {
     setSelectedCategories((prev) => {
@@ -44,6 +47,23 @@ export function ProductFilters() {
       }
     })
   }
+
+  const fetchCategory = async () => {
+    try {
+      const response = await apiClient("GET", `/api/category`)
+      if (response.ok) {
+        setCategories(response.data)
+      } else {
+        alert(response.message)
+      }
+    } catch (error: any) {
+      console.error(error.message);
+    }
+  }
+
+  useEffect(() => {
+    fetchCategory()
+  }, [])
 
   const applyFilters = () => {
     const params = new URLSearchParams()
@@ -88,46 +108,16 @@ export function ProductFilters() {
             <AccordionTrigger>Categories</AccordionTrigger>
             <AccordionContent>
               <div className="space-y-2">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="category-birthday"
-                    checked={selectedCategories.includes("birthday")}
-                    onCheckedChange={() => handleCategoryChange("birthday")}
-                  />
-                  <Label htmlFor="category-birthday">Birthday Gifts</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="category-anniversary"
-                    checked={selectedCategories.includes("anniversary")}
-                    onCheckedChange={() => handleCategoryChange("anniversary")}
-                  />
-                  <Label htmlFor="category-anniversary">Anniversary Gifts</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="category-wedding"
-                    checked={selectedCategories.includes("wedding")}
-                    onCheckedChange={() => handleCategoryChange("wedding")}
-                  />
-                  <Label htmlFor="category-wedding">Wedding Gifts</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="category-housewarming"
-                    checked={selectedCategories.includes("housewarming")}
-                    onCheckedChange={() => handleCategoryChange("housewarming")}
-                  />
-                  <Label htmlFor="category-housewarming">Housewarming Gifts</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="category-corporate"
-                    checked={selectedCategories.includes("corporate")}
-                    onCheckedChange={() => handleCategoryChange("corporate")}
-                  />
-                  <Label htmlFor="category-corporate">Corporate Gifts</Label>
-                </div>
+                {categories?.map((item) => (
+                  <div key={item._id} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`category-${item._id}`}
+                      checked={selectedCategories.includes(item._id)}
+                      onCheckedChange={() => handleCategoryChange(item._id)}
+                    />
+                    <Label htmlFor={`category-${item._id}`}>{item.name}</Label>
+                  </div>
+                ))}
               </div>
             </AccordionContent>
           </AccordionItem>

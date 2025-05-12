@@ -21,6 +21,65 @@ export default function ProductsPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [page, setPage] = useState(1);
 
+  const categories = searchParams.get('categories')?.split(',') || [];
+  const colors = searchParams.get('colors')?.split(',') || [];
+  const minPrice = parseInt(searchParams.get('minPrice') || '0');
+  const maxPrice = parseInt(searchParams.get('maxPrice') || '0');
+  const isGift = searchParams.get('isGift') === 'true';
+
+  console.log("SSSSSSSSSSEEEEEEEEEE:", categories + " " + colors + minPrice + " " + maxPrice + " " + isGift)
+  // const filterBody = {
+  //   categories,
+  //   colors,
+  //   minPrice,
+  //   maxPrice,
+  //   isGift
+  // }
+
+  const fetchFilterProducts = async () => {
+    const filterBody: any = {};
+
+    if (categories.length > 0) {
+      filterBody.categories = categories;
+    }
+
+    if (colors.length > 0) {
+      filterBody.colors = colors;
+    }
+
+    if (minPrice > 0) {
+      filterBody.minPrice = minPrice;
+    }
+
+    if (maxPrice > 0) {
+      filterBody.maxPrice = maxPrice;
+    }
+
+    if (isGift) {
+      filterBody.isGift = true;
+    }
+    try {
+      const res = await apiClient("POST", "/api/product/filter", filterBody);
+      if (res.ok) {
+        console.log("RESPONSE OF FILTER DATA:", res)
+        if(res?.data?.length>0)
+        {
+          setProducts(res.data)
+        }else{
+          // fetchFilterProducts()
+        }
+      } else {
+        console.log(res)
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  // useEffect(() => {
+  //   fetchFilterProducts()
+  // }, [categories, colors, minPrice, maxPrice, isGift])
+
   const handlePageChange = (e: any, value: number) => {
     setPage(value);
   };
@@ -42,6 +101,8 @@ export default function ProductsPage() {
   useEffect(() => {
     fetchProducts()
   }, [page])
+
+
 
   return (
     <div className="container px-4 md:px-6 py-6">
