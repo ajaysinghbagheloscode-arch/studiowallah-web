@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Heart, Package, ShoppingCart, Trash, User } from "lucide-react"
@@ -13,18 +13,23 @@ import { useCart } from "@/hooks/use-cart"
 import { useToast } from "@/hooks/use-toast"
 
 export default function AccountWishlistPage() {
-  const { user } = useAuth()
+  // const { user } = useAuth()
   const { wishlistItems, removeFromWishlist, clearWishlist } = useWishlist()
   const { addToCart } = useCart()
   const { toast } = useToast()
   const router = useRouter()
+    const [user, setUserData] = useState(null);
 
   // Redirect if not logged in
   useEffect(() => {
-    if (!user) {
+    const storedData = localStorage.getItem("userData");
+    if (storedData) {
+      setUserData(JSON.parse(storedData));
+    }
+    if (!storedData) {
       router.push("/login")
     }
-  }, [user, router])
+  }, [])
 
   if (!user) {
     return null
@@ -56,11 +61,11 @@ export default function AccountWishlistPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-4">
               <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center text-2xl font-semibold">
-                {user.firstName.charAt(0)}
+                {user.name.charAt(0)}
               </div>
               <div>
                 <h2 className="text-xl font-bold">
-                  {user.firstName} {user.lastName}
+                  {user.name}
                 </h2>
                 <p className="text-sm text-muted-foreground">{user.email}</p>
               </div>

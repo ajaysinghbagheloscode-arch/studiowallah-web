@@ -55,15 +55,28 @@ export default function LoginPage() {
 
       // Check if the response is successful
       if (res.ok) {
-        toast({
-          title: "Login successful",
-          description: "Welcome back!",
-        })
+        if(res.data.isVerified)
+        {
+          toast({
+            title: "Login successful",
+            description: "Welcome back!",
+          })
+         
+          const userData = res.data  
+          localStorage.setItem("userData", JSON.stringify(userData))  // Storing user data in localStorage
+  
+          router.push("/")
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000); 
+        }else{
+          toast({
+            title: "login verification",
+            description: "before login verify otp!",
+          })
+          router.push(`/verify-email?email=${encodeURIComponent(values.email)}`) 
+        }
         
-        const userData = res.data  
-        localStorage.setItem("userData", JSON.stringify(userData))  // Storing user data in localStorage
-
-        router.push("/") 
       } else {
         toast({
           title: "Login failed",
@@ -71,12 +84,23 @@ export default function LoginPage() {
           variant: "destructive",
         })
       }
-    } catch (error) {
-      toast({
-        title: "Login failed",
-        description: "Something went wrong. Please try again.",
-        variant: "destructive",
-      })
+    } catch (error:any) {
+      if(error=="User not found")
+      {
+        toast({
+          title: "Login failed",
+          description: "Please Register First.",
+          variant: "destructive",
+        })
+        router.push("/register")
+      }else{
+        toast({
+          title: "Login failed",
+          description: error,
+          variant: "destructive",
+        })
+      }
+      
     } finally {
       setIsLoading(false)
     }

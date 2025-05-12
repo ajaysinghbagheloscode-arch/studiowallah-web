@@ -2,7 +2,7 @@ import axios from "axios";
 
 
 function createAxiosClient() {
-  return async function (method:string, endpoint:string, body:any, isFormData = false) {
+  return async function (method:string, endpoint:string, body?:any, isFormData = false) {
     const url = process.env.NEXT_NODE_ENV === "production" ? process.env.NEXT_PUBLIC_API_URL + (endpoint ? endpoint : "") : process.env.NEXT_PUBLIC_DEV_API_URL + (endpoint ? endpoint : "");
     // const url = process.env.NEXT_PUBLIC_API_URL + (endpoint ? endpoint : "");
 

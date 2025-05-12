@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Heart, Menu, Search, ShoppingCart, User, X, LogIn, Package, Home, MapPin } from "lucide-react"
@@ -18,14 +18,26 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { apiClient } from "@/utils/FetchNodeServices"
+import { useToast } from "@/hooks/use-toast"
+
 
 export default function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const pathname = usePathname()
-  const { user, signOut } = useAuth()
+  // const { user, signOut } = useAuth()
+  const [user ,setUser] = useState(null)
   const { cartItems } = useCart()
   const { wishlistItems } = useWishlist()
+  const { toast } = useToast()
 
+  useEffect(()=>{
+
+    const storedUser = localStorage.getItem("userData")
+    if (storedUser) {
+      const parsedUser = JSON.parse(storedUser)
+      setUser(parsedUser)
+    }  },[])
   const routes = [
     {
       href: "/",
@@ -48,6 +60,25 @@ export default function Header() {
       active: pathname === "/occasions",
     },
   ]
+  const Logout = async() =>{
+    try{
+      const res = await apiClient("POST", `/api/auth/logout`);
+      if(res.ok)
+      {
+        localStorage.removeItem("userData")
+        toast({
+          title: "logout Successfully",
+        })
+        window.location.reload()
+      }
+
+    }catch(e)
+    {
+      toast({
+        title: "Something went wrong!",
+      })
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -217,7 +248,7 @@ export default function Header() {
                   <Link href="/account/wishlist">My Wishlist</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => signOut()}>Logout</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => Logout()}>Logout</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
