@@ -1,33 +1,34 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, CreditCard } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
+import axios from "axios"
 
 import { Button } from "@/components/ui/button"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
+import { Form } from "@/components/ui/form"
 import { Separator } from "@/components/ui/separator"
-import { Checkbox } from "@/components/ui/checkbox"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useToast } from "@/hooks/use-toast"
 import { useCart } from "@/hooks/use-cart"
 import { useAuth } from "@/hooks/use-auth"
+import { useRazorpay } from "react-razorpay"
+import { apiClient } from "@/utils/FetchNodeServices"
+import clsx from "clsx"
 
 const formSchema = z.object({
-  firstName: z.string().min(2, { message: "First name must be at least 2 characters" }),
-  lastName: z.string().min(2, { message: "Last name must be at least 2 characters" }),
-  email: z.string().email({ message: "Please enter a valid email address" }),
-  phone: z.string().min(10, { message: "Phone number must be at least 10 characters" }),
-  address: z.string().min(5, { message: "Address must be at least 5 characters" }),
-  city: z.string().min(2, { message: "City must be at least 2 characters" }),
-  state: z.string().min(2, { message: "State must be at least 2 characters" }),
-  zipCode: z.string().min(5, { message: "Zip code must be at least 5 characters" }),
-  country: z.string().min(2, { message: "Country must be at least 2 characters" }),
+  firstName: z.string().min(2),
+  lastName: z.string().min(2),
+  email: z.string().email(),
+  phone: z.string().min(10),
+  address: z.string().min(5),
+  city: z.string().min(2),
+  state: z.string().min(2),
+  zipCode: z.string().min(5),
+  country: z.string().min(2),
   sameAsBilling: z.boolean().default(true),
   paymentMethod: z.enum(["credit", "paypal"]),
   saveInfo: z.boolean().default(false),
@@ -35,10 +36,13 @@ const formSchema = z.object({
 
 export default function CheckoutPage() {
   const [isLoading, setIsLoading] = useState(false)
+  const [addresses, setAddresses] = useState([])
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
   const { toast } = useToast()
   const { cartItems, subtotal, clearCart } = useCart()
   const { user } = useAuth()
   const router = useRouter()
+  const { Razorpay } = useRazorpay()
 
   const shipping = 5.99
   const tax = subtotal * 0.08
@@ -55,42 +59,78 @@ export default function CheckoutPage() {
       city: "",
       state: "",
       zipCode: "",
-      country: "United States",
+      country: "India",
       sameAsBilling: true,
       paymentMethod: "credit",
       saveInfo: false,
     },
   })
 
+  useEffect(() => {
+    const fetchAddresses = async () => {
+      try {
+        const res = await axios.get("http://localhost:5000/api/address", { withCredentials: true });
+        setAddresses(res.data.addresses || [])
+        if (res.data.addresses?.length > 0) {
+          const defaultAddress = res.data.addresses.find((a: any) => a.isDefault)
+          setSelectedAddressId(defaultAddress?._id || res.data.addresses[0]._id)
+        }
+      } catch (err) {
+        console.error("Failed to fetch addresses", err)
+        toast({ title: "Error", description: "Unable to load addresses", variant: "destructive" })
+      }
+    }
+
+    fetchAddresses()
+  }, [])
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (cartItems.length === 0) {
+    if (cartItems.length === 0 || !selectedAddressId) {
       toast({
-        title: "Cart is empty",
-        description: "Your cart is empty. Please add items to your cart before checking out.",
+        title: "Missing Info",
+        description: "Cart or address information is missing.",
         variant: "destructive",
       })
       return
     }
 
     setIsLoading(true)
+    try {
+      const { order } = await apiClient("POST", "/api/order", { addressId: selectedAddressId })
 
-    // Simulate API call
-    setTimeout(() => {
-      toast({
-        title: "Order placed successfully",
-        description: "Thank you for your order! You will receive a confirmation email shortly.",
-      })
-      clearCart()
-      router.push("/checkout/success")
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: order.priceToPay,
+        currency: "INR",
+        name: "Gift Ginnie",
+        order_id: order.razorpayOrderId,
+        handler: async (res: any) => {
+          await apiClient("POST", "/api/order/verify", res)
+          router.push("/account/orders")
+        },
+        prefill: {
+          name: user?.firstName,
+          email: user?.email,
+          contact: user?.phone,
+        },
+        theme: { color: "#F37254" },
+      }
+
+      const rzp = new Razorpay(options)
+      rzp.open()
+    } catch (err) {
+      console.error("Order creation error:", err)
+      toast({ title: "Error", description: "Checkout failed.", variant: "destructive" })
+    } finally {
       setIsLoading(false)
-    }, 2000)
+    }
   }
 
   if (cartItems.length === 0) {
     return (
-      <div className="container px-4 md:px-6 py-10 text-center">
+      <div className="container py-10 text-center">
         <h1 className="text-2xl font-bold">Your Cart is Empty</h1>
-        <p className="mt-2 text-muted-foreground">You need to add items to your cart before checking out.</p>
+        <p className="mt-2 text-muted-foreground">Add items before checking out.</p>
         <Button asChild className="mt-4">
           <Link href="/products">
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -102,236 +142,34 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="container px-4 md:px-6 py-6">
+    <div className="container py-6">
       <h1 className="text-3xl font-bold">Checkout</h1>
       <div className="mt-8 grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="space-y-4">
-                <h2 className="text-xl font-semibold">Shipping Information</h2>
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>First Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Last Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Phone</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <FormField
-                  control={form.control}
-                  name="address"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Address</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="city"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>City</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="state"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>State/Province</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="zipCode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Zip/Postal Code</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="country"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Country</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <FormField
-                  control={form.control}
-                  name="sameAsBilling"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                      <FormControl>
-                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>Billing address is the same as shipping address</FormLabel>
-                      </div>
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <Separator />
-
-              <div className="space-y-4">
-                <h2 className="text-xl font-semibold">Payment Method</h2>
-                <FormField
-                  control={form.control}
-                  name="paymentMethod"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormControl>
-                        <RadioGroup
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                          className="flex flex-col space-y-1"
-                        >
-                          <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl>
-                              <RadioGroupItem value="credit" />
-                            </FormControl>
-                            <FormLabel className="font-normal">Credit Card</FormLabel>
-                          </FormItem>
-                          <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl>
-                              <RadioGroupItem value="paypal" />
-                            </FormControl>
-                            <FormLabel className="font-normal">PayPal</FormLabel>
-                          </FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {form.watch("paymentMethod") === "credit" && (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <label htmlFor="card-number" className="text-sm font-medium">
-                          Card Number
-                        </label>
-                        <Input id="card-number" placeholder="1234 5678 9012 3456" />
-                      </div>
-                      <div className="space-y-2">
-                        <label htmlFor="card-name" className="text-sm font-medium">
-                          Name on Card
-                        </label>
-                        <Input id="card-name" placeholder="John Doe" />
-                      </div>
+                <h2 className="text-xl font-semibold">Select a Shipping Address</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {addresses.map((addr: any) => (
+                    <div
+                      key={addr._id}
+                      onClick={() => setSelectedAddressId(addr._id)}
+                      className={clsx(
+                        "cursor-pointer border rounded-lg p-4 transition",
+                        selectedAddressId === addr._id
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200"
+                      )}
+                    >
+                      <p className="font-medium">{addr.fullName}</p>
+                      <p className="text-sm text-gray-700">{addr.addressLine1}, {addr.addressLine2}</p>
+                      <p className="text-sm text-gray-700">{addr.city}, {addr.state}, {addr.zipCode}</p>
+                      <p className="text-sm text-gray-700">{addr.country}</p>
+                      <p className="text-sm text-gray-700">Phone: {addr.phone}</p>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <label htmlFor="expiry" className="text-sm font-medium">
-                          Expiry Date
-                        </label>
-                        <Input id="expiry" placeholder="MM/YY" />
-                      </div>
-                      <div className="space-y-2">
-                        <label htmlFor="cvc" className="text-sm font-medium">
-                          CVC
-                        </label>
-                        <Input id="cvc" placeholder="123" />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <FormField
-                  control={form.control}
-                  name="saveInfo"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                      <FormControl>
-                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>Save my information for faster checkout next time</FormLabel>
-                      </div>
-                    </FormItem>
-                  )}
-                />
+                  ))}
+                </div>
               </div>
 
               <div className="flex justify-between">
@@ -341,10 +179,8 @@ export default function CheckoutPage() {
                     Back to Cart
                   </Link>
                 </Button>
-                <Button type="submit" disabled={isLoading}>
-                  {isLoading ? (
-                    "Processing..."
-                  ) : (
+                <Button type="submit" disabled={isLoading || !selectedAddressId}>
+                  {isLoading ? "Processing..." : (
                     <>
                       <CreditCard className="mr-2 h-4 w-4" />
                       Place Order
@@ -355,6 +191,7 @@ export default function CheckoutPage() {
             </form>
           </Form>
         </div>
+
         <div>
           <div className="border rounded-lg p-6 space-y-6">
             <h2 className="text-lg font-medium">Order Summary</h2>
@@ -364,35 +201,35 @@ export default function CheckoutPage() {
                   <div className="flex items-center gap-2">
                     <div className="w-10 h-10 bg-muted rounded-md overflow-hidden">
                       <img
-                        src={item.product.images[0] || "/placeholder.svg?height=40&width=40"}
+                        src={item.product.images[0] || "/placeholder.svg"}
                         alt={item.product.title}
                         className="h-full w-full object-cover"
                       />
                     </div>
-                    <span className="text-sm">
-                      {item.product.title} x {item.quantity}
-                    </span>
+                    <span className="text-sm">{item.product.title} x {item.quantity}</span>
                   </div>
-                  <span className="font-medium">${(item.product.variants[0]?.price * item.quantity).toFixed(2)}</span>
+                  <span className="font-medium">
+                    ₹{(item.product.variants[0]?.price * item.quantity).toFixed(2)}
+                  </span>
                 </div>
               ))}
               <Separator />
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>₹{subtotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
-                <span>${shipping.toFixed(2)}</span>
+                <span>₹{shipping.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Tax</span>
-                <span>${tax.toFixed(2)}</span>
+                <span>₹{tax.toFixed(2)}</span>
               </div>
               <Separator />
               <div className="flex justify-between font-medium text-lg">
                 <span>Total</span>
-                <span>${total.toFixed(2)}</span>
+                <span>₹{total.toFixed(2)}</span>
               </div>
             </div>
           </div>

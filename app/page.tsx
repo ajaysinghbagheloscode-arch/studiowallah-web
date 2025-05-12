@@ -72,8 +72,8 @@ export default function Home() {
           <p className="text-gray-500 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed dark:text-gray-400">
             Discover unique and thoughtful gifts for every occasion
           </p>
-          <div className="flex w-full max-w-sm items-center space-x-2 mx-auto">
-            <form action="/search" className="flex w-full max-w-lg items-center space-x-2 mx-auto">
+          <div className="flex w-full items-center space-x-2 mx-auto">
+            <form action="/search" className="flex w-full items-center space-x-2">
               <Input type="search" name="query" placeholder="Search for gifts..." className="flex-1" />
               <Button type="submit">
                 <Search className="h-4 w-4 mr-2" />
