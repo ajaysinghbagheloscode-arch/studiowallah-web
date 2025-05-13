@@ -9,29 +9,19 @@ import { useCart } from "@/hooks/use-cart"
 import { useWishlist } from "@/hooks/use-wishlist"
 import { useToast } from "@/hooks/use-toast"
 import type { Product } from "@/types"
+import { useRouter } from "next/navigation"
 
 interface ProductCardProps {
   product: Product
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const [isLoading, setIsLoading] = useState(false)
   const { addToCart } = useCart()
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist()
   const { toast } = useToast()
   const [inWishlist, setInWishlist] = useState(isInWishlist(product.id))
+  const router = useRouter();
 
-  const handleAddToCart = () => {
-    setIsLoading(true)
-    setTimeout(() => {
-      addToCart(product)
-      toast({
-        title: "Added to cart",
-        description: `${product.title} has been added to your cart.`,
-      })
-      setIsLoading(false)
-    }, 500)
-  }
 
   const toggleWishlist = () => {
     if (inWishlist) {
@@ -90,15 +80,8 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="flex items-center justify-between">
           <p className="font-medium">₹{product.variants[0]?.price.toFixed(2)}</p>
         </div>
-        <Button size="sm" className="mt-2" onClick={handleAddToCart} disabled={isLoading}>
-          {isLoading ? (
-            "Adding..."
-          ) : (
-            <>
-              <ShoppingCart className="mr-2 h-4 w-4" />
-              Add to Cart
-            </>
-          )}
+        <Button size="sm" className="mt-2" onClick={()=>router.push(`/products/${product._id}`)}>
+              Browse Product
         </Button>
       </div>
     </div>
