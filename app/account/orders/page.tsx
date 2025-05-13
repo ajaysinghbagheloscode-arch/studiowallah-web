@@ -9,16 +9,28 @@ import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/hooks/use-auth"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useEffect, useState } from "react"
 
 export default function OrdersPage() {
-  const { user } = useAuth()
+  // const { user } = useAuth()
   const router = useRouter()
+  const [user, setUserData]=useState()
 
+  useEffect(() => {
+      // if (!user) {
+      //   router.push("/login")
+      //   return
+      // }
+      const storedData = localStorage.getItem("userData");
+      if (storedData) {
+        setUserData(JSON.parse(storedData));
+      }
+   }, [])
   // Redirect if not logged in
-  if (!user) {
-    router.push("/login")
-    return null
-  }
+  // if (!user) {
+  //   router.push("/login")
+  //   return null
+  // }
 
   // Mock orders data
   const orders = [
@@ -52,13 +64,13 @@ export default function OrdersPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-4">
               <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center text-2xl font-semibold">
-                {user.firstName.charAt(0)}
+                {user?.name?.charAt(0)}
               </div>
               <div>
                 <h2 className="text-xl font-bold">
-                  {user.firstName} {user.lastName}
+                  {user?.name}
                 </h2>
-                <p className="text-sm text-muted-foreground">{user.email}</p>
+                <p className="text-sm text-muted-foreground">{user?.email}</p>
               </div>
             </div>
             <Separator />
@@ -115,7 +127,7 @@ export default function OrdersPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {orders.map((order) => (
+                    {orders?.map((order) => (
                       <TableRow key={order.id}>
                         <TableCell className="font-medium">{order.id}</TableCell>
                         <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>

@@ -167,7 +167,7 @@ export function CategoryMegaMenu() {
         alert(response.message)
       }
     } catch (error: any) {
-      console.error(error.message);
+      console.log(error);
     }
   }
   useEffect(function(){
@@ -213,12 +213,12 @@ export function CategoryMegaMenu() {
         <div className="flex items-center justify-between overflow-x-auto scrollbar-hide">
           {categories.map((category) => (
             <div
-              key={category.name}
+              key={category?.name}
               className="relative py-2 px-3"
-              onMouseEnter={() => handleCategoryHover(category._id)}
+              onMouseEnter={() => handleCategoryHover(category?._id)}
             >
               <button className="flex items-center text-sm font-medium whitespace-nowrap">
-                {category.name}
+                {category?.name}
                 <ChevronDown className="ml-1 h-4 w-4" />
               </button>
             </div>
@@ -232,13 +232,13 @@ export function CategoryMegaMenu() {
             <div className="grid grid-cols-4 gap-6">
               {subCategories.map((subCategory) => (
                   <Link
-                    key={subCategory.name}
+                    key={subCategory?.name}
                     // href={subCategory.href}
-                    href={`/categories/${subCategory._id}`}
+                    href={`/categories/${subCategory?._id}`}
                     className="text-sm hover:text-primary hover:underline"
                     onClick={() => setActiveCategory(null)}
                   >
-                    {subCategory.name}
+                    {subCategory?.name}
                   </Link>
                 ))}
             </div>

@@ -18,9 +18,9 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
   const [isGeneratingInvoice, setIsGeneratingInvoice] = useState(false)
 
   useEffect(() => {
-    if (!user) {
-      router.push("/login")
-    }
+    // if (!user) {
+    //   router.push("/login")
+    // }
   }, [user, router])
 
   if (!user) {
