@@ -17,8 +17,8 @@ export default function CartPage() {
   const [isApplyingPromo, setIsApplyingPromo] = useState(false)
   const [discount, setDiscount] = useState(0)
 
-  const handleRemoveItem = (productId: string) => {
-    removeFromCart(productId)
+  const handleRemoveItem = (productId: string,item:string) => {
+    removeFromCart(productId,item.variant)
     toast({
       title: "Item removed",
       description: "The item has been removed from your cart.",
@@ -77,8 +77,8 @@ export default function CartPage() {
       <div className="mt-8 grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
           <div className="space-y-4">
-            {cartItems.map((item) => (
-              <div key={item.product.id} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
+            {cartItems?.map((item,index) => (
+              <div key={`${item.product._id}-${item.product.variants[0]?.color || "default"}-${index}`} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
                 <div className="w-full sm:w-24 h-24 bg-muted rounded-md overflow-hidden">
                   <img
                     src={item.product.images[0] || "/placeholder.svg?height=100&width=100"}
@@ -95,7 +95,7 @@ export default function CartPage() {
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => handleQuantityChange(item.product.id, item.quantity - 1)}
+                        onClick={() => handleQuantityChange(item.product._id, item.quantity - 1)}
                         disabled={item.quantity <= 1}
                       >
                         -
@@ -105,20 +105,20 @@ export default function CartPage() {
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => handleQuantityChange(item.product.id, item.quantity + 1)}
+                        onClick={() => handleQuantityChange(item.product._id, item.quantity + 1)}
                       >
                         +
                       </Button>
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="font-medium">
-                        ${(item.product.variants[0]?.price * item.quantity).toFixed(2)}
+                      ₹{(item.product.variants[0]?.price * item.quantity).toFixed(2)}
                       </span>
                       <Button
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-muted-foreground"
-                        onClick={() => handleRemoveItem(item.product.id)}
+                        onClick={() => handleRemoveItem(item.product._id,item)}
                       >
                         <Trash className="h-4 w-4" />
                         <span className="sr-only">Remove</span>
@@ -147,22 +147,22 @@ export default function CartPage() {
             <div className="space-y-4">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>₹{subtotal.toFixed(2)}</span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>Discount</span>
-                  <span>-${discount.toFixed(2)}</span>
+                  <span>-₹{discount.toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
-                <span>${shipping.toFixed(2)}</span>
+                <span>₹{shipping.toFixed(2)}</span>
               </div>
               <Separator />
               <div className="flex justify-between font-medium text-lg">
                 <span>Total</span>
-                <span>${total.toFixed(2)}</span>
+                <span>₹{total.toFixed(2)}</span>
               </div>
             </div>
             <div className="space-y-2">

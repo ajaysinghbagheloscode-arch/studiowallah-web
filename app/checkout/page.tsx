@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, CreditCard } from "lucide-react"
+import { ArrowLeft, ArrowRight, CreditCard } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -151,7 +151,7 @@ export default function CheckoutPage() {
               <div className="space-y-4">
                 <h2 className="text-xl font-semibold">Select a Shipping Address</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {addresses.map((addr: any) => (
+                  {addresses.length>0?addresses.map((addr: any) => (
                     <div
                       key={addr._id}
                       onClick={() => setSelectedAddressId(addr._id)}
@@ -168,7 +168,12 @@ export default function CheckoutPage() {
                       <p className="text-sm text-gray-700">{addr.country}</p>
                       <p className="text-sm text-gray-700">Phone: {addr.phone}</p>
                     </div>
-                  ))}
+                  )):<Button variant="outline" asChild>
+                  <Link href="/account/addresses">
+                    <ArrowRight className="mr-2 h-4 w-4" />
+                    Add Address
+                  </Link>
+                </Button>}
                 </div>
               </div>
 

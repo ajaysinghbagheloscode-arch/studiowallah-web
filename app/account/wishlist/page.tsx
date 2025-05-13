@@ -36,6 +36,8 @@ export default function AccountWishlistPage() {
   }
 
   const handleRemoveItem = (productId: string) => {
+    // console.log("YYYYYYYYYYYY:",productId)
+    alert("SSS")
     removeFromWishlist(productId)
     toast({
       title: "Item removed",
@@ -106,7 +108,7 @@ export default function AccountWishlistPage() {
             {wishlistItems.length > 0 ? (
               <div className="space-y-4">
                 {wishlistItems.map((item) => (
-                  <div key={item.id} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
+                  <div key={item._id} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
                     <div className="w-full sm:w-24 h-24 bg-muted rounded-md overflow-hidden">
                       <img
                         src={item.images[0] || "/placeholder.svg?height=100&width=100"}

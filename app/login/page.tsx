@@ -64,7 +64,16 @@ export default function LoginPage() {
          
           const userData = res.data  
           localStorage.setItem("userData", JSON.stringify(userData))  // Storing user data in localStorage
-  
+          if (userData.cart?.products?.length > 0) {
+            const cartItems = userData.cart.products.map((item:any) => ({
+              product: item.product,
+              quantity: item.quantity,
+              variant: item.variant
+            }));
+          
+            // Save to localStorage instead of setting state
+            localStorage.setItem('cart', JSON.stringify(cartItems));
+          }
           router.push("/")
           setTimeout(() => {
             window.location.reload();
