@@ -25,9 +25,9 @@ export default function CheckoutPage() {
   const router = useRouter()
   const { Razorpay } = useRazorpay()
 
-  const shipping = 5.99
-  const tax = subtotal * 0.08
-  const total = subtotal + shipping + tax
+  // const shipping = 5.99
+  // const tax = subtotal * 0.08
+  const total = subtotal
 
   useEffect(() => {
     const fetchAddresses = async () => {
@@ -60,7 +60,7 @@ export default function CheckoutPage() {
     setIsLoading(true)
     try {
       const { order } = await apiClient("POST", "/api/order", { addressId: selectedAddressId })
-
+      console.log("this is the order",order)
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: order.priceToPay,
@@ -68,7 +68,7 @@ export default function CheckoutPage() {
         name: "Gift Ginnie",
         order_id: order.razorpayOrderId,
         handler: async (res: any) => {
-          await apiClient("POST", "/api/order/verify", res)
+          await apiClient("POST", "/api/transaction/verify", res)
           router.push("/account/orders")
         },
         prefill: {
@@ -184,11 +184,11 @@ export default function CheckoutPage() {
                     <span className="text-sm">{item.product.title} x {item.quantity}</span>
                   </div>
                   <span className="font-medium">
-                    ₹{(item.product.variants[0]?.price * item.quantity).toFixed(2)}
+                    ₹{(item.product.variants[1]?.price * item.quantity).toFixed(2)}
                   </span>
                 </div>
               ))}
-              <Separator />
+              {/* <Separator />
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span>₹{subtotal.toFixed(2)}</span>
@@ -201,8 +201,9 @@ export default function CheckoutPage() {
                 <span className="text-muted-foreground">Tax</span>
                 <span>₹{tax.toFixed(2)}</span>
               </div>
-              <Separator />
-              <div className="flex justify-between font-medium text-lg">
+              <Separator /> */}
+              <hr />
+              <div className="flex justify-between font-medium text-lg bg-red-500">
                 <span>Total</span>
                 <span>₹{total.toFixed(2)}</span>
               </div>
