@@ -18,21 +18,8 @@ import { useAuth } from "@/hooks/use-auth"
 import { useRazorpay } from "react-razorpay"
 import { apiClient } from "@/utils/FetchNodeServices"
 import clsx from "clsx"
-
-const formSchema = z.object({
-  firstName: z.string().min(2),
-  lastName: z.string().min(2),
-  email: z.string().email(),
-  phone: z.string().min(10),
-  address: z.string().min(5),
-  city: z.string().min(2),
-  state: z.string().min(2),
-  zipCode: z.string().min(5),
-  country: z.string().min(2),
-  sameAsBilling: z.boolean().default(true),
-  paymentMethod: z.enum(["credit", "paypal"]),
-  saveInfo: z.boolean().default(false),
-})
+import { Separator } from "@/components/ui/separator"
+import { Button } from "@/components/ui/button"
 
 export default function CheckoutPage() {
   const [isLoading, setIsLoading] = useState(false)
@@ -48,32 +35,14 @@ export default function CheckoutPage() {
   const tax = subtotal * 0.08
   const total = subtotal + shipping + tax
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      firstName: user?.firstName || "",
-      lastName: user?.lastName || "",
-      email: user?.email || "",
-      phone: user?.phone || "",
-      address: "",
-      city: "",
-      state: "",
-      zipCode: "",
-      country: "India",
-      sameAsBilling: true,
-      paymentMethod: "credit",
-      saveInfo: false,
-    },
-  })
-
   useEffect(() => {
     const fetchAddresses = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/address", { withCredentials: true });
-        setAddresses(res.data.addresses || [])
-        if (res.data.addresses?.length > 0) {
-          const defaultAddress = res.data.addresses.find((a: any) => a.isDefault)
-          setSelectedAddressId(defaultAddress?._id || res.data.addresses[0]._id)
+        const res = await apiClient("GET", "/api/address");
+        setAddresses(res.addresses || [])
+        if (res.addresses?.length > 0) {
+          const defaultAddress = res.addresses.find((a: any) => a.isDefault)
+          setSelectedAddressId(defaultAddress?._id || res.addresses[0]._id)
         }
       } catch (err) {
         console.error("Failed to fetch addresses", err)
@@ -84,7 +53,7 @@ export default function CheckoutPage() {
     fetchAddresses()
   }, [])
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function handlePlaceOrder() {
     if (cartItems.length === 0 || !selectedAddressId) {
       toast({
         title: "Missing Info",
@@ -96,6 +65,7 @@ export default function CheckoutPage() {
 
     setIsLoading(true)
     try {
+      
       const { order } = await apiClient("POST", "/api/order", { addressId: selectedAddressId })
 
       const options = {
@@ -177,24 +147,26 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              <div className="flex justify-between">
-                <Button variant="outline" asChild>
-                  <Link href="/cart">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Cart
-                  </Link>
-                </Button>
-                <Button type="submit" disabled={isLoading || !selectedAddressId}>
-                  {isLoading ? "Processing..." : (
-                    <>
-                      <CreditCard className="mr-2 h-4 w-4" />
-                      Place Order
-                    </>
-                  )}
-                </Button>
-              </div>
-            </form>
-          </Form>
+            <div className="flex justify-between">
+              <Button variant="outline" asChild>
+                <Link href="/cart">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Cart
+                </Link>
+              </Button>
+              <Button
+                onClick={handlePlaceOrder} 
+                disabled={isLoading || !selectedAddressId}
+              >
+                {isLoading ? "Processing..." : (
+                  <>
+                    <CreditCard className="mr-2 h-4 w-4" />
+                    Place Order
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
         </div>
 
         <div>
