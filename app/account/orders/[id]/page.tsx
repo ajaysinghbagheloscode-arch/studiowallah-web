@@ -12,6 +12,8 @@ import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
 import { apiClient } from "@/utils/FetchNodeServices"
 import { useParams } from "next/navigation"
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 export default function OrderDetailsPage({ }) {
   const { id } = useParams()
@@ -32,7 +34,7 @@ export default function OrderDetailsPage({ }) {
         const res = await apiClient("GET", `/api/order/${id}`)
         if (res.ok) {
           setOrder(res.order)
-          console.log("Order fetched successfully:", orderData)
+          console.log("Order fetched successfully:", res)
         }
       } catch (error) {
         console.error("Error fetching order:", error)
@@ -44,16 +46,61 @@ export default function OrderDetailsPage({ }) {
   }, [id])
 
   const handleDownloadInvoice = () => {
-    setIsGeneratingInvoice(true)
-
-    setTimeout(() => {
-      setIsGeneratingInvoice(false)
-      toast({
-        title: "Invoice downloaded",
-        description: "Your invoice has been downloaded successfully.",
-      })
-    }, 2000)
-  }
+    const doc = new jsPDF();
+  
+    doc.setFont("helvetica");
+    doc.setFontSize(18);
+    doc.text("Gift Ginnie", 14, 15);
+  
+    doc.setFontSize(16);
+    doc.text("Invoice", 14, 25);
+  
+    doc.setFontSize(12);
+    doc.text(`Customer: ${user?.name}`, 14, 35);
+    doc.text(`Email: ${user?.email}`, 14, 41);
+    doc.text(`Phone: ${user?.phone}`, 14, 47);
+  
+    const addr = order.address;
+    doc.text("Shipping Address:", 14, 55);
+    doc.text(
+      `${addr.fullName}, ${addr.addressLine1}, ${addr.addressLine2}, ${addr.city}, ${addr.state}, ${addr.zipCode}, ${addr.country}`,
+      14,
+      61
+    );
+  
+    doc.text(`Order ID: ${order._id}`, 14, 71);
+    doc.text(`Order Date: ${new Date(order.createdAt).toLocaleString()}`, 14, 77);
+    doc.text(`Payment Status: ${order.paymentStatus}`, 14, 83);
+    doc.text(`Order Status: ${order.status}`, 14, 89);
+  
+    const productRows = order.products.map((item, index) => [
+      index + 1,
+      item.title,
+      item.description || "-",
+      item.quantity,
+      item.price || item.product?.price || 0,
+      (item.quantity * (item.price || item.product?.price || 0)).toFixed(2),
+    ]);
+  
+    autoTable(doc, {
+      startY: 95,
+      head: [["#", "Title", "Description", "Qty", "Price", "Total"]],
+      body: productRows,
+    });
+  
+    const finalY = doc.lastAutoTable.finalY || 100;
+  
+    // Use "Rs." instead of "₹" to avoid encoding issues
+    doc.setFontSize(12);
+    doc.setFont("helvetica"); // Ensure default font
+    doc.text(`Subtotal: Rs. ${order.totalAmount}`, 14, finalY + 10);
+    doc.text(`Discount: Rs. ${order.discount || 0}`, 14, finalY + 16);
+    doc.text(`Price to Pay: Rs. ${order.priceToPay}`, 14, finalY + 22);
+  
+    doc.save(`Invoice_${order._id}.pdf`);
+    setIsGeneratingInvoice(true);
+  };
+  
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -168,12 +215,13 @@ export default function OrderDetailsPage({ }) {
             </div>
             <div className="flex gap-2">
               {isEligibleForReturn && (
-                <Button variant="outline" asChild>
+                /*<Button variant="outline" asChild>
                   <Link href={`/account/orders/${id}/return`}>
                     <RotateCcw className="mr-2 h-4 w-4" />
                     Return Items
                   </Link>
-                </Button>
+                </Button>*/
+                <></>
               )}
               <Button onClick={handleDownloadInvoice} disabled={isGeneratingInvoice || order?.status === "Cancelled"}>
                 <Download className="mr-2 h-4 w-4" />
