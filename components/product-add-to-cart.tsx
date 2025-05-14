@@ -8,10 +8,11 @@ import { useToast } from "@/hooks/use-toast"
 import type { Product } from "@/types"
 
 interface ProductAddToCartProps {
-  product: Product
+  product: Product,
+  selectedVariant:any
 }
 
-export function ProductAddToCart({ product }: ProductAddToCartProps) {
+export function ProductAddToCart({ product , selectedVariant }: ProductAddToCartProps) {
   const [isLoading, setIsLoading] = useState(false)
   const { addToCart } = useCart()
   const { toast } = useToast()
@@ -19,7 +20,8 @@ export function ProductAddToCart({ product }: ProductAddToCartProps) {
   const handleAddToCart = () => {
     setIsLoading(true)
     setTimeout(() => {
-      addToCart(product)
+      // alert("YES")
+      addToCart(product,selectedVariant._id)
       toast({
         title: "Added to cart",
         description: `${product.title} has been added to your cart.`,

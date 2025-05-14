@@ -99,7 +99,7 @@ export default function ProductPageClient() {
 
           <ProductQuantitySelector />
           <div className="flex flex-col sm:flex-row gap-2">
-            <ProductAddToCart product={{ ...product, selectedVariant }} />
+            <ProductAddToCart product={{ ...product }} selectedVariant={selectedVariant} />
             <ProductAddToWishlist product={product} />
           </div>
 

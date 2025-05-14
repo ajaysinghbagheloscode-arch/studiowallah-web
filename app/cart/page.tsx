@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, Trash } from "lucide-react"
 
@@ -9,30 +9,88 @@ import { Separator } from "@/components/ui/separator"
 import { useCart } from "@/hooks/use-cart"
 import { useToast } from "@/hooks/use-toast"
 import { Input } from "@/components/ui/input"
+import { apiClient } from "@/utils/FetchNodeServices"
 
 export default function CartPage() {
-  const { cartItems, removeFromCart, updateQuantity, subtotal, clearCart } = useCart()
+  const { removeFromCart, updateQuantity, clearCart } = useCart()
   const { toast } = useToast()
+
+  const [cartItems, setCartItems] = useState<any[]>([])
+  const [subtotal, setSubtotal] = useState(0)
   const [promoCode, setPromoCode] = useState("")
   const [isApplyingPromo, setIsApplyingPromo] = useState(false)
   const [discount, setDiscount] = useState(0)
 
-  const handleRemoveItem = (productId: string,item:string) => {
-    removeFromCart(productId,item.variant)
+  useEffect(() => {
+    const fetchCartItems = async () => {
+      try {
+        const res = await apiClient("GET", "/api/cart")
+        if (res.ok) {
+          const formattedItems = res.data.map((item) => ({
+            product: {
+              _id: item.productId,
+              title: item.title,
+              description: item.description,
+              images: item.productImages,
+              variants: [
+                {
+                  _id: item.variantId,
+                  color: item.variantColor,
+                  description: item.variantDescription,
+                  price: item.variantPrice,
+                  stock: item.variantStock,
+                  images: item.variantImages,
+                }
+              ]
+            },
+            quantity: item.quantity,
+            isGift: item.isGift
+          }))
+          setCartItems(formattedItems)
+        }
+      } catch (error) {
+        console.error("Failed to fetch cart items", error)
+      }
+    }
+    fetchCartItems()
+  }, [])
+
+  useEffect(() => {
+    const calcSubtotal = () => {
+      const sum = cartItems.reduce((acc, item) => {
+        const price = item.product.variants[0]?.price || 0
+        return acc + price * item.quantity
+      }, 0)
+      setSubtotal(sum)
+    }
+    calcSubtotal()
+  }, [cartItems])
+
+  const handleQuantityChange = (productId: string, variantId: string, quantity: number) => {
+    updateQuantity(productId, variantId, quantity)
+    setCartItems((prev) =>
+      prev.map((item) =>
+        item.product._id === productId && item.product.variants[0]._id === variantId
+          ? { ...item, quantity }
+          : item
+      )
+    )
+  }
+
+  const handleRemoveItem = (productId: string, variantId: string) => {
+    removeFromCart(productId, variantId)
+    setCartItems((prev) =>
+      prev.filter((item) => !(item.product._id === productId && item.product.variants[0]._id === variantId))
+    )
     toast({
       title: "Item removed",
       description: "The item has been removed from your cart.",
     })
   }
 
-  const handleQuantityChange = (productId: string, quantity: number) => {
-    updateQuantity(productId, quantity)
-  }
-
   const handleApplyPromo = () => {
     setIsApplyingPromo(true)
 
-    // Simulate API call
     setTimeout(() => {
       if (promoCode.toLowerCase() === "discount10") {
         const discountAmount = subtotal * 0.1
@@ -42,6 +100,7 @@ export default function CartPage() {
           description: "10% discount has been applied to your order.",
         })
       } else {
+        setDiscount(0)
         toast({
           title: "Invalid promo code",
           description: "The promo code you entered is invalid or expired.",
@@ -71,17 +130,22 @@ export default function CartPage() {
     )
   }
 
+
   return (
     <div className="container px-4 md:px-6 py-6">
       <h1 className="text-3xl font-bold">Shopping Cart</h1>
       <div className="mt-8 grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
           <div className="space-y-4">
-            {cartItems?.map((item,index) => (
-              <div key={`${item.product._id}-${item.product.variants[0]?.color || "default"}-${index}`} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
+            {cartItems.map((item, index) => (
+              <div key={`${item.product._id}-${item.product.variants[0]._id}-${index}`} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
                 <div className="w-full sm:w-24 h-24 bg-muted rounded-md overflow-hidden">
                   <img
-                    src={item.product.images[0] || "/placeholder.svg?height=100&width=100"}
+                    src={
+                      item.product.variants[0]?.images?.[0] ||
+                      item.product.images?.[0] ||
+                      "/placeholder.svg?height=100&width=100"
+                    }
                     alt={item.product.title}
                     className="h-full w-full object-cover"
                   />
@@ -95,7 +159,7 @@ export default function CartPage() {
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => handleQuantityChange(item.product._id, item.quantity - 1)}
+                        onClick={() => handleQuantityChange(item.product._id, item.product.variants[0]._id, item.quantity - 1)}
                         disabled={item.quantity <= 1}
                       >
                         -
@@ -105,20 +169,20 @@ export default function CartPage() {
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => handleQuantityChange(item.product._id, item.quantity + 1)}
+                        onClick={() => handleQuantityChange(item.product._id, item.product.variants[0]._id, item.quantity + 1)}
                       >
                         +
                       </Button>
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="font-medium">
-                      ₹{(item.product.variants[0]?.price * item.quantity).toFixed(2)}
+                        ₹{(item.product.variants[0]?.price * item.quantity).toFixed(2)}
                       </span>
                       <Button
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-muted-foreground"
-                        onClick={() => handleRemoveItem(item.product._id,item)}
+                        onClick={() => handleRemoveItem(item.product._id, item.product.variants[0]._id)}
                       >
                         <Trash className="h-4 w-4" />
                         <span className="sr-only">Remove</span>
@@ -136,11 +200,18 @@ export default function CartPage() {
                 Continue Shopping
               </Link>
             </Button>
-            <Button variant="outline" onClick={clearCart}>
+            <Button variant="outline" onClick={() => {
+              clearCart()
+              setCartItems([])
+              setSubtotal(0)
+              setDiscount(0)
+            }}>
               Clear Cart
             </Button>
           </div>
         </div>
+
+        {/* Order Summary */}
         <div>
           <div className="border rounded-lg p-6 space-y-6">
             <h2 className="text-lg font-medium">Order Summary</h2>

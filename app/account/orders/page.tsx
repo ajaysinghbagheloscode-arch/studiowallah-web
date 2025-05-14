@@ -10,52 +10,39 @@ import { useAuth } from "@/hooks/use-auth"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useEffect, useState } from "react"
+import { apiClient } from "@/utils/FetchNodeServices"
 
 export default function OrdersPage() {
   // const { user } = useAuth()
   const router = useRouter()
-  const [user, setUserData]=useState()
+  const [user, setUserData] = useState()
+  const [orders, setOrders] = useState([])
 
   useEffect(() => {
-      // if (!user) {
-      //   router.push("/login")
-      //   return
-      // }
-      const storedData = localStorage.getItem("userData");
-      if (storedData) {
-        setUserData(JSON.parse(storedData));
-      }
-   }, [])
-  // Redirect if not logged in
-  // if (!user) {
-  //   router.push("/login")
-  //   return null
-  // }
+    // if (!user) {
+    //   router.push("/login")
+    //   return
+    // }
+    const storedData = localStorage.getItem("userData");
+    if (storedData) {
+      setUserData(JSON.parse(storedData));
+    }
+  }, [])
 
-  // Mock orders data
-  const orders = [
-    {
-      id: "ORD-1234",
-      date: "2023-06-15",
-      status: "Delivered",
-      total: 129.99,
-      items: 3,
-    },
-    {
-      id: "ORD-5678",
-      date: "2023-05-22",
-      status: "Processing",
-      total: 79.5,
-      items: 2,
-    },
-    {
-      id: "ORD-9012",
-      date: "2023-04-10",
-      status: "Cancelled",
-      total: 45.0,
-      items: 1,
-    },
-  ]
+  useEffect(() => {
+    const fetchAllOrders = async () => {
+      try {
+        const r = await apiClient("POST", "/api/order/user", {})
+        if (r.ok) {
+          console.log("----------------:", r)
+          setOrders(r.orders)
+        }
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    fetchAllOrders()
+  }, [])
 
   return (
     <div className="container px-4 md:px-6 py-6">
@@ -128,27 +115,27 @@ export default function OrdersPage() {
                   </TableHeader>
                   <TableBody>
                     {orders?.map((order) => (
-                      <TableRow key={order.id}>
-                        <TableCell className="font-medium">{order.id}</TableCell>
-                        <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
+                      <TableRow key={order._id}>
+                        <TableCell className="font-medium">{order.razorpayOrderId}</TableCell>
+                        <TableCell>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
                         <TableCell>
                           <Badge
                             variant={
                               order.status === "Delivered"
                                 ? "default"
                                 : order.status === "Processing"
-                                  ? "outline"
-                                  : "destructive"
+                                ? "outline"
+                                : "destructive"
                             }
                           >
                             {order.status}
                           </Badge>
                         </TableCell>
-                        <TableCell>${order.total.toFixed(2)}</TableCell>
-                        <TableCell>{order.items} items</TableCell>
+                        <TableCell>${order.totalAmount.toFixed(2)}</TableCell>
+                        <TableCell>{order.products.length} items</TableCell>
                         <TableCell className="text-right">
                           <Button variant="ghost" size="sm" asChild>
-                            <Link href={`/account/orders/${order.id}`}>View</Link>
+                            <Link href={`/account/orders/${order._id}`}>View</Link>
                           </Button>
                         </TableCell>
                       </TableRow>

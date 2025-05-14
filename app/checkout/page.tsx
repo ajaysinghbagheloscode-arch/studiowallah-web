@@ -18,16 +18,58 @@ import clsx from "clsx"
 export default function CheckoutPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [addresses, setAddresses] = useState([])
+  const [cartItems, setCartItems] = useState<any[]>([])
+
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
   const { toast } = useToast()
-  const { cartItems, subtotal, clearCart } = useCart()
+  // const { cartItems, subtotal, clearCart } = useCart()
+  const { subtotal, clearCart } = useCart()
+
   const { user } = useAuth()
   const router = useRouter()
   const { Razorpay } = useRazorpay()
 
-  // const shipping = 5.99
-  // const tax = subtotal * 0.08
-  const total = subtotal
+  useEffect(() => {
+    const fetchCartItems = async () => {
+      try {
+        const res = await apiClient("GET", "/api/cart")
+        if (res.ok) {
+          const formattedItems = res.data.map((item) => ({
+            product: {
+              _id: item.productId,
+              title: item.title,
+              description: item.description,
+              images: item.productImages,
+              variants: [
+                {
+                  _id: item.variantId,
+                  color: item.variantColor,
+                  description: item.variantDescription,
+                  price: item.variantPrice,
+                  stock: item.variantStock,
+                  images: item.variantImages,
+                }
+              ]
+            },
+            quantity: item.quantity,
+            isGift: item.isGift
+          }))
+          setCartItems(formattedItems)
+        }
+      } catch (error) {
+        console.error("Failed to fetch cart items", error)
+      }
+    }
+    fetchCartItems()
+  }, [])
+
+  const calculateSubtotal = () => {
+    return cartItems.reduce((total, item) => {
+      const price = item.product.variants[0]?.price || 0
+      return total + price * item.quantity
+    }, 0)
+  }
+  const total = calculateSubtotal
 
   useEffect(() => {
     const fetchAddresses = async () => {
@@ -60,7 +102,7 @@ export default function CheckoutPage() {
     setIsLoading(true)
     try {
       const { order } = await apiClient("POST", "/api/order", { addressId: selectedAddressId })
-      console.log("this is the order",order)
+      console.log("this is the order", order)
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: order.priceToPay,
@@ -68,8 +110,15 @@ export default function CheckoutPage() {
         name: "Gift Ginnie",
         order_id: order.razorpayOrderId,
         handler: async (res: any) => {
-          await apiClient("POST", "/api/transaction/verify", res)
-          router.push("/account/orders")
+         const resaa = await apiClient("POST", "/api/transaction/verify", res)
+         if(resaa.ok)
+         {
+          const r = await apiClient("DELETE", "/api/cart/clear")
+          if(r.ok)
+          {
+            router.push("/account/orders")
+          }
+         }
         },
         prefill: {
           name: user?.firstName,
@@ -104,6 +153,7 @@ export default function CheckoutPage() {
     )
   }
 
+  
   return (
     <div className="container py-6">
       <h1 className="text-3xl font-bold">Checkout</h1>
@@ -184,28 +234,17 @@ export default function CheckoutPage() {
                     <span className="text-sm">{item.product.title} x {item.quantity}</span>
                   </div>
                   <span className="font-medium">
-                    ₹{(item.product.variants[1]?.price * item.quantity).toFixed(2)}
+                    ₹{(item.product.variants[0]?.price * item.quantity).toFixed(2)}
                   </span>
                 </div>
               ))}
-              {/* <Separator />
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>₹{subtotal.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Shipping</span>
-                <span>₹{shipping.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Tax</span>
-                <span>₹{tax.toFixed(2)}</span>
-              </div>
-              <Separator /> */}
+              
               <hr />
-              <div className="flex justify-between font-medium text-lg bg-red-500">
+              <div className="flex justify-between font-medium text-lg">
                 <span>Total</span>
-                <span>₹{total.toFixed(2)}</span>
+                <span>
+                  ₹{total()?.toFixed(2)}
+                  </span>
               </div>
             </div>
           </div>

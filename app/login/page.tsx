@@ -72,7 +72,7 @@ export default function LoginPage() {
             }));
           
             // Save to localStorage instead of setting state
-            localStorage.setItem('cart', JSON.stringify(cartItems));
+            // localStorage.setItem('cart', JSON.stringify(cartItems));
           }
           router.push("/")
           setTimeout(() => {
