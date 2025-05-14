@@ -51,46 +51,10 @@ export default function AddressesPage() {
   const [user, setUserData] = useState(null);
 
   useEffect(() => {
-    // if (!user) {
-    //   router.push("/login")
-    //   return
-    // }
     const storedData = localStorage.getItem("userData");
     if (storedData) {
       setUserData(JSON.parse(storedData));
     }
-
-    // Simulate fetching addresses
-    // setTimeout(() => {
-      // Mock data
-    //   const mockAddresses: Address[] = [
-    //     {
-    //       id: "addr1",
-    //       fullName: `${user.firstName} ${user.lastName}`,
-    //       addressLine1: "123 Main St",
-    //       addressLine2: "Apt 4B",
-    //       city: "New York",
-    //       state: "NY",
-    //       zipCode: "10001",
-    //       country: "United States",
-    //       phone: user.phone || "123-456-7890",
-    //       isDefault: true,
-    //     },
-    //     {
-    //       id: "addr2",
-    //       fullName: `${user.firstName} ${user.lastName}`,
-    //       addressLine1: "456 Park Ave",
-    //       city: "Boston",
-    //       state: "MA",
-    //       zipCode: "02108",
-    //       country: "United States",
-    //       phone: user.phone || "123-456-7890",
-    //       isDefault: false,
-    //     },
-    //   ]
-    //   setAddresses(mockAddresses)
-    //   setIsLoading(false)
-    // }, 1000)
   }, [])
 
   useEffect(() => {
@@ -104,7 +68,7 @@ export default function AddressesPage() {
           setIsLoading(false)
 
         } else {
-          console.log("Failed to fetch addresses");
+          console.error("Failed to fetch addresses");
         }
       } catch (error) {
         console.error("Error:", error);
@@ -153,7 +117,6 @@ export default function AddressesPage() {
     setIsEditDialogOpen(false)
     setCurrentAddress(null)
   }
-  console.log("DDDDDDDDDDDD:",addresses)
 
 
   const handleDeleteAddress = async() => {

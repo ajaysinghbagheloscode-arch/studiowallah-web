@@ -33,13 +33,13 @@ export default function ProductPageClient() {
         setProduct(res.data)
         setSelectedVariant(res.data.variants[0]) // default variant
       } else {
-        console.log(res.message)
+        console.error(res.message)
       }
 
       if (resRelatedProducts.ok) {
         setRelatedProducts(resRelatedProducts.data)
       } else {
-        console.log(resRelatedProducts.message)
+        console.error(resRelatedProducts.message)
       }
     } catch (e) {
       console.error(e)

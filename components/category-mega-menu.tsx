@@ -161,13 +161,12 @@ export function CategoryMegaMenu() {
       const response = await apiClient("GET", `/api/category`)
       if(response.ok)
       {
-        console.log("CCCCCCCCCCCCCCCCCCCCC:",response.data)
         setCategories(response.data)
       }else{
         alert(response.message)
       }
     } catch (error: any) {
-      console.log(error);
+      console.error(error);
     }
   }
   useEffect(function(){
@@ -179,7 +178,6 @@ export function CategoryMegaMenu() {
       const response = await apiClient("GET", `/api/subCategory/${id}`)
       if(response.ok)
       {
-        console.log("CCCCCCCCCCCCCCCCCCCCC:",response.data)
         setSubCategories(response.data)
       }else{
         alert(response.message)

@@ -49,7 +49,7 @@ export default function Header() {
           setLengthOfCart(res?.data?.length)
         }
       } catch (error) {
-        console.log(error)
+        console.error(error)
       }
      }
 

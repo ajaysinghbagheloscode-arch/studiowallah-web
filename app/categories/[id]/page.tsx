@@ -100,7 +100,6 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
     setLoading(true)
     try {
       const response = await apiClient("GET", `/api/subCategory/single/${params.id}`)
-      console.log("API Response:", response)
       if (response.ok) {
         setProducts(response.data.products || [])
         setCategory({ name: response.data.name, description: response.data.description })

@@ -36,7 +36,6 @@ export default function AccountWishlistPage() {
   }
 
   const handleRemoveItem = (productId: string) => {
-    // console.log("YYYYYYYYYYYY:",productId)
     alert("SSS")
     removeFromWishlist(productId)
     toast({

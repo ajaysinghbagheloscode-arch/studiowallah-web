@@ -52,13 +52,12 @@ export default function OrdersPage() {
   useEffect(() => {
     const fetchAllOrders = async () => {
       try {
-        const r = await apiClient("POST", "/api/order/user", {})
-        if (r.ok) {
-          console.log("----------------:", r)
-          setOrders(r.orders)
+        const res = await apiClient("POST", "/api/order/user", {})
+        if (res.ok) {
+          setOrders(res.orders)
         }
       } catch (error) {
-        console.log(error)
+        console.error(error)
       }
     }
     fetchAllOrders()

@@ -3,21 +3,22 @@ import { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getCategories } from "@/lib/api"
 import { apiClient } from "@/utils/FetchNodeServices"
+import { toast } from "@/hooks/use-toast"
 
 export default  function CategoriesPage() {
-  // const categories = await getCategories()
   const [categories ,setCategories] = useState([])
   const fetchCategory=async()=>{
     try {
       const response = await apiClient("GET", `/api/category`)
       if(response.ok)
       {
-        console.log("CCCCCCCCCCCCCCCCCCCCC:",response.data)
-        setCategories(response.data)
+        setCategories(response?.data)
       }else{
-        alert(response.message)
+        toast({
+          title: response?.message,
+          description: "error",
+        })
       }
     } catch (error: any) {
       console.error(error.message);

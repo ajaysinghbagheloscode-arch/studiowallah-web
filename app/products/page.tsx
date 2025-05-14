@@ -27,7 +27,6 @@ export default function ProductsPage() {
   const maxPrice = parseInt(searchParams.get('maxPrice') || '0');
   const isGift = searchParams.get('isGift') === 'true';
 
-  console.log("SSSSSSSSSSEEEEEEEEEE:", categories + " " + colors + minPrice + " " + maxPrice + " " + isGift)
   // const filterBody = {
   //   categories,
   //   colors,
@@ -61,7 +60,6 @@ export default function ProductsPage() {
     try {
       const res = await apiClient("POST", "/api/product/filter", filterBody);
       if (res.ok) {
-        console.log("RESPONSE OF FILTER DATA:", res)
         if(res?.data?.length>0)
         {
           setProducts(res.data)
@@ -69,10 +67,10 @@ export default function ProductsPage() {
           // fetchFilterProducts()
         }
       } else {
-        console.log(res)
+        console.error(res)
       }
     } catch (error) {
-      console.log(error)
+      console.error(error)
     }
   }
 

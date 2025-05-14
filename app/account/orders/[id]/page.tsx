@@ -42,7 +42,6 @@ export default function OrderDetailsPage({ }) {
         const res = await apiClient("GET", `/api/order/${id}`)
         if (res.ok) {
           setOrder(res.order)
-          console.log("Order fetched successfully:", res)
         }
       } catch (error) {
         console.error("Error fetching order:", error)
