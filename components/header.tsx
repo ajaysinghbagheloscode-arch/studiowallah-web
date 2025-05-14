@@ -30,14 +30,31 @@ export default function Header() {
   const { cartItems } = useCart()
   const { wishlistItems } = useWishlist()
   const { toast } = useToast()
+  const [lengthofcart,setLengthOfCart]= useState(0)
 
   useEffect(()=>{
-
+    
     const storedUser = localStorage.getItem("userData")
     if (storedUser) {
       const parsedUser = JSON.parse(storedUser)
       setUser(parsedUser)
     }  },[])
+
+    useEffect(()=>{
+     const fetchCartItems=async()=>{
+      try {
+        const res = await apiClient("GET", "/api/cart")
+        if(res.ok)
+        {
+          setLengthOfCart(res?.data?.length)
+        }
+      } catch (error) {
+        console.log(error)
+      }
+     }
+
+     fetchCartItems()
+    },[])
   const routes = [
     {
       href: "/",
@@ -218,11 +235,11 @@ export default function Header() {
           <Link href="/cart">
             <Button variant="ghost" size="icon" className="mr-4 relative">
               <ShoppingCart className="h-5 w-5" />
-              {cartItems.length > 0 && (
+              {/* {lengthofcart > 0 && (
                 <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-[10px] font-medium text-primary-foreground flex items-center justify-center">
-                  {cartItems.length}
+                  {lengthofcart}
                 </span>
-              )}
+              )} */}
               <span className="sr-only">Cart</span>
             </Button>
           </Link>

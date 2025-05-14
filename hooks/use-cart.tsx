@@ -49,7 +49,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           variantId: selectedVarientId,
           quantity,
         }
-        await apiClient("POST", "/api/cart", body)
+        const res = await apiClient("POST", "/api/cart", body)
+        if(res.ok) router.push('/cart')
       }
     } catch (error) {
       console.error("Failed to sync cart with backend:", error)

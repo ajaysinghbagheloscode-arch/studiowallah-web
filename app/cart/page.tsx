@@ -10,6 +10,7 @@ import { useCart } from "@/hooks/use-cart"
 import { useToast } from "@/hooks/use-toast"
 import { Input } from "@/components/ui/input"
 import { apiClient } from "@/utils/FetchNodeServices"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export default function CartPage() {
   const { removeFromCart, updateQuantity, clearCart } = useCart()
@@ -20,13 +21,14 @@ export default function CartPage() {
   const [promoCode, setPromoCode] = useState("")
   const [isApplyingPromo, setIsApplyingPromo] = useState(false)
   const [discount, setDiscount] = useState(0)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchCartItems = async () => {
       try {
         const res = await apiClient("GET", "/api/cart")
         if (res.ok) {
-          const formattedItems = res.data.map((item) => ({
+          const formattedItems = res.data.map((item:any) => ({
             product: {
               _id: item.productId,
               title: item.title,
@@ -50,6 +52,8 @@ export default function CartPage() {
         }
       } catch (error) {
         console.error("Failed to fetch cart items", error)
+      } finally {
+        setLoading(false)
       }
     }
     fetchCartItems()
@@ -90,7 +94,6 @@ export default function CartPage() {
 
   const handleApplyPromo = () => {
     setIsApplyingPromo(true)
-
     setTimeout(() => {
       if (promoCode.toLowerCase() === "discount10") {
         const discountAmount = subtotal * 0.1
@@ -115,6 +118,38 @@ export default function CartPage() {
   const shipping = subtotal > 0 ? 5.99 : 0
   const total = totalWithDiscount + shipping
 
+  if (loading) {
+    return (
+      <div className="container px-4 md:px-6 py-6">
+        <h1 className="text-3xl font-bold">Shopping Cart</h1>
+        <div className="mt-8 grid lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-4">
+            {[...Array(2)].map((_, idx) => (
+              <div key={idx} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
+                <Skeleton className="w-full sm:w-24 h-24 rounded-md" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-5 w-3/4" />
+                  <Skeleton className="h-4 w-1/3" />
+                  <div className="flex justify-between mt-2">
+                    <Skeleton className="h-8 w-24" />
+                    <Skeleton className="h-6 w-16" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-4">
+            <Skeleton className="h-6 w-1/2" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (cartItems.length === 0) {
     return (
       <div className="container px-4 md:px-6 py-10 text-center">
@@ -130,129 +165,128 @@ export default function CartPage() {
     )
   }
 
-
   return (
     <div className="container px-4 md:px-6 py-6">
-      <h1 className="text-3xl font-bold">Shopping Cart</h1>
-      <div className="mt-8 grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          <div className="space-y-4">
-            {cartItems.map((item, index) => (
-              <div key={`${item.product._id}-${item.product.variants[0]._id}-${index}`} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
-                <div className="w-full sm:w-24 h-24 bg-muted rounded-md overflow-hidden">
-                  <img
-                    src={
-                      item.product.variants[0]?.images?.[0] ||
-                      item.product.images?.[0] ||
-                      "/placeholder.svg?height=100&width=100"
-                    }
-                    alt={item.product.title}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="flex-1 space-y-1">
-                  <h3 className="font-medium">{item.product.title}</h3>
-                  <p className="text-sm text-muted-foreground">{item.product.variants[0]?.color}</p>
-                  <div className="flex items-center justify-between mt-2">
-                    <div className="flex items-center space-x-2">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleQuantityChange(item.product._id, item.product.variants[0]._id, item.quantity - 1)}
-                        disabled={item.quantity <= 1}
-                      >
-                        -
-                      </Button>
-                      <span className="w-8 text-center">{item.quantity}</span>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleQuantityChange(item.product._id, item.product.variants[0]._id, item.quantity + 1)}
-                      >
-                        +
-                      </Button>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <span className="font-medium">
-                        ₹{(item.product.variants[0]?.price * item.quantity).toFixed(2)}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground"
-                        onClick={() => handleRemoveItem(item.product._id, item.product.variants[0]._id)}
-                      >
-                        <Trash className="h-4 w-4" />
-                        <span className="sr-only">Remove</span>
-                      </Button>
-                    </div>
+    <h1 className="text-3xl font-bold">Shopping Cart</h1>
+    <div className="mt-8 grid lg:grid-cols-3 gap-8">
+      <div className="lg:col-span-2">
+        <div className="space-y-4">
+          {cartItems.map((item, index) => (
+            <div key={`${item.product._id}-${item.product.variants[0]._id}-${index}`} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
+              <div className="w-full sm:w-24 h-24 bg-muted rounded-md overflow-hidden">
+                <img
+                  src={
+                    item.product.variants[0]?.images?.[0] ||
+                    item.product.images?.[0] ||
+                    "/placeholder.svg?height=100&width=100"
+                  }
+                  alt={item.product.title}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="flex-1 space-y-1">
+                <h3 className="font-medium">{item.product.title}</h3>
+                <p className="text-sm text-muted-foreground">{item.product.variants[0]?.color}</p>
+                <div className="flex items-center justify-between mt-2">
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => handleQuantityChange(item.product._id, item.product.variants[0]._id, item.quantity - 1)}
+                      disabled={item.quantity <= 1}
+                    >
+                      -
+                    </Button>
+                    <span className="w-8 text-center">{item.quantity}</span>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => handleQuantityChange(item.product._id, item.product.variants[0]._id, item.quantity + 1)}
+                    >
+                      +
+                    </Button>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span className="font-medium">
+                      ₹{(item.product.variants[0]?.price * item.quantity).toFixed(2)}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground"
+                      onClick={() => handleRemoveItem(item.product._id, item.product.variants[0]._id)}
+                    >
+                      <Trash className="h-4 w-4" />
+                      <span className="sr-only">Remove</span>
+                    </Button>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
-          <div className="mt-6 flex justify-between">
-            <Button variant="outline" asChild>
-              <Link href="/products">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Continue Shopping
-              </Link>
-            </Button>
-            <Button variant="outline" onClick={() => {
-              clearCart()
-              setCartItems([])
-              setSubtotal(0)
-              setDiscount(0)
-            }}>
-              Clear Cart
-            </Button>
-          </div>
+            </div>
+          ))}
         </div>
+        <div className="mt-6 flex justify-between">
+          <Button variant="outline" asChild>
+            <Link href="/products">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Continue Shopping
+            </Link>
+          </Button>
+          <Button variant="outline" onClick={() => {
+            clearCart()
+            setCartItems([])
+            setSubtotal(0)
+            setDiscount(0)
+          }}>
+            Clear Cart
+          </Button>
+        </div>
+      </div>
 
-        {/* Order Summary */}
-        <div>
-          <div className="border rounded-lg p-6 space-y-6">
-            <h2 className="text-lg font-medium">Order Summary</h2>
-            <div className="space-y-4">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>₹{subtotal.toFixed(2)}</span>
-              </div>
-              {discount > 0 && (
-                <div className="flex justify-between text-green-600">
-                  <span>Discount</span>
-                  <span>-₹{discount.toFixed(2)}</span>
-                </div>
-              )}
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Shipping</span>
-                <span>₹{shipping.toFixed(2)}</span>
-              </div>
-              <Separator />
-              <div className="flex justify-between font-medium text-lg">
-                <span>Total</span>
-                <span>₹{total.toFixed(2)}</span>
-              </div>
+      {/* Order Summary */}
+      <div>
+        <div className="border rounded-lg p-6 space-y-6">
+          <h2 className="text-lg font-medium">Order Summary</h2>
+          <div className="space-y-4">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Subtotal</span>
+              <span>₹{subtotal.toFixed(2)}</span>
             </div>
-            <div className="space-y-2">
-              <div className="flex space-x-2">
-                <Input placeholder="Promo code" value={promoCode} onChange={(e) => setPromoCode(e.target.value)} />
-                <Button onClick={handleApplyPromo} disabled={isApplyingPromo || !promoCode}>
-                  {isApplyingPromo ? "Applying..." : "Apply"}
-                </Button>
+            {discount > 0 && (
+              <div className="flex justify-between text-green-600">
+                <span>Discount</span>
+                <span>-₹{discount.toFixed(2)}</span>
               </div>
-              {promoCode.toLowerCase() === "discount10" && discount > 0 && (
-                <p className="text-xs text-green-600">Promo code "DISCOUNT10" applied!</p>
-              )}
+            )}
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Shipping</span>
+              <span>₹{shipping.toFixed(2)}</span>
             </div>
-            <Button className="w-full" asChild>
-              <Link href="/checkout">Proceed to Checkout</Link>
-            </Button>
+            <Separator />
+            <div className="flex justify-between font-medium text-lg">
+              <span>Total</span>
+              <span>₹{total.toFixed(2)}</span>
+            </div>
           </div>
+          <div className="space-y-2">
+            <div className="flex space-x-2">
+              <Input placeholder="Promo code" value={promoCode} onChange={(e) => setPromoCode(e.target.value)} />
+              <Button onClick={handleApplyPromo} disabled={isApplyingPromo || !promoCode}>
+                {isApplyingPromo ? "Applying..." : "Apply"}
+              </Button>
+            </div>
+            {promoCode.toLowerCase() === "discount10" && discount > 0 && (
+              <p className="text-xs text-green-600">Promo code "DISCOUNT10" applied!</p>
+            )}
+          </div>
+          <Button className="w-full" asChild>
+            <Link href="/checkout">Proceed to Checkout</Link>
+          </Button>
         </div>
       </div>
     </div>
+  </div>
   )
 }

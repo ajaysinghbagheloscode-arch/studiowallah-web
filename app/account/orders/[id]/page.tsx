@@ -3,18 +3,26 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Download, Truck, RotateCcw, User, Package, Heart, MapPin } from "lucide-react"
+import { ArrowLeft, Download, User, Package, Heart, MapPin } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
-import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
 import { apiClient } from "@/utils/FetchNodeServices"
 import { useParams } from "next/navigation"
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
+import "jspdf";
+
+declare module "jspdf" {
+  interface jsPDF {
+    lastAutoTable?: {
+      finalY?: number;
+    };
+  }
+}
 export default function OrderDetailsPage({ }) {
   const { id } = useParams()
   const router = useRouter()
@@ -38,8 +46,11 @@ export default function OrderDetailsPage({ }) {
         }
       } catch (error) {
         console.error("Error fetching order:", error)
-        toast({ message: "Error fetching order details", type: "error" })
-      }
+        toast({
+          title: "Something went wrong",
+          description: "We couldn't fetch the order details.",
+          variant: "destructive",
+        });      }
     }
 
     fetchOrderByOrderId()
@@ -73,7 +84,7 @@ export default function OrderDetailsPage({ }) {
     doc.text(`Payment Status: ${order.paymentStatus}`, 14, 83);
     doc.text(`Order Status: ${order.status}`, 14, 89);
   
-    const productRows = order.products.map((item, index) => [
+    const productRows = order.products.map((item:any, index:number) => [
       index + 1,
       item.title,
       item.description || "-",
@@ -88,11 +99,10 @@ export default function OrderDetailsPage({ }) {
       body: productRows,
     });
   
-    const finalY = doc.lastAutoTable.finalY || 100;
+    const finalY = doc.lastAutoTable?.finalY || 100;
   
-    // Use "Rs." instead of "₹" to avoid encoding issues
     doc.setFontSize(12);
-    doc.setFont("helvetica"); // Ensure default font
+    doc.setFont("helvetica");
     doc.text(`Subtotal: Rs. ${order.totalAmount}`, 14, finalY + 10);
     doc.text(`Discount: Rs. ${order.discount || 0}`, 14, finalY + 16);
     doc.text(`Price to Pay: Rs. ${order.priceToPay}`, 14, finalY + 22);

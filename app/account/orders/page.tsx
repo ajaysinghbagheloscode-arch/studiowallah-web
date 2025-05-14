@@ -12,11 +12,31 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useEffect, useState } from "react"
 import { apiClient } from "@/utils/FetchNodeServices"
 
+type OrderType = {
+  _id: string
+  razorpayOrderId: string
+  createdAt: string
+  status: "Processing" | "Delivered" | "Cancelled"
+  totalAmount: number
+  products: OrderProduct[]
+}
+
+type OrderProduct = {
+  productId: string
+  quantity: number
+  price: number
+  // Aur bhi fields ho sakti hain, aapke backend par depend karega
+}
+
+type UserType = {
+  name: string
+  email: string
+}
 export default function OrdersPage() {
   // const { user } = useAuth()
   const router = useRouter()
-  const [user, setUserData] = useState()
-  const [orders, setOrders] = useState([])
+  const [user, setUserData] = useState<UserType | null>(null)
+  const [orders, setOrders] = useState<OrderType[]>([])
 
   useEffect(() => {
     // if (!user) {
