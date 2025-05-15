@@ -150,7 +150,7 @@ export default function OrdersPage() {
                             {order.status}
                           </Badge>
                         </TableCell>
-                        <TableCell>${order.totalAmount.toFixed(2)}</TableCell>
+                        <TableCell>₹{order.totalAmount.toFixed(2)}</TableCell>
                         <TableCell>{order.products.length} items</TableCell>
                         <TableCell className="text-right">
                           <Button variant="ghost" size="sm" asChild>

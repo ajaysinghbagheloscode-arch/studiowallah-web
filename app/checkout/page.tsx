@@ -109,15 +109,13 @@ export default function CheckoutPage() {
         name: "Gift Ginnie",
         order_id: order.razorpayOrderId,
         handler: async (res: any) => {
-         const resaa = await apiClient("POST", "/api/transaction/verify", res)
-         if(resaa.ok)
-         {
-          const r = await apiClient("DELETE", "/api/cart/clear")
-          if(r.ok)
-          {
-            router.push("/account/orders")
+          const resaa = await apiClient("POST", "/api/transaction/verify", res)
+          if (resaa.ok) {
+            const r = await apiClient("DELETE", "/api/cart/clear")
+            if (r.ok) {
+              router.push("/account/orders")
+            }
           }
-         }
         },
         prefill: {
           name: user?.firstName,
@@ -152,7 +150,7 @@ export default function CheckoutPage() {
     )
   }
 
-  
+
   return (
     <div className="container py-6">
       <h1 className="text-3xl font-bold">Checkout</h1>
@@ -202,17 +200,29 @@ export default function CheckoutPage() {
                 Back to Cart
               </Link>
             </Button>
-            <Button
-              onClick={handlePlaceOrder}
-              disabled={isLoading || !selectedAddressId}
-            >
-              {isLoading ? "Processing..." : (
+            <div>
+              <Button
+                onClick={() => router.push("/account/addresses")}
+                variant="outline"
+                className="mr-5"
+              >
                 <>
                   <CreditCard className="mr-2 h-4 w-4" />
-                  Place Order
+                  Add Address
                 </>
-              )}
-            </Button>
+              </Button>
+              <Button
+                onClick={handlePlaceOrder}
+                disabled={isLoading || !selectedAddressId}
+              >
+                {isLoading ? "Processing..." : (
+                  <>
+                    <CreditCard className="mr-2 h-4 w-4" />
+                    Place Order
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -237,13 +247,13 @@ export default function CheckoutPage() {
                   </span>
                 </div>
               ))}
-              
+
               <hr />
               <div className="flex justify-between font-medium text-lg">
                 <span>Total</span>
                 <span>
                   ₹{total()?.toFixed(2)}
-                  </span>
+                </span>
               </div>
             </div>
           </div>
