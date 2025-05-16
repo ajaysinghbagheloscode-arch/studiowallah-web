@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, ArrowRight, CreditCard } from "lucide-react"
-import axios from "axios"
 
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -19,12 +18,13 @@ export default function CheckoutPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [addresses, setAddresses] = useState([])
   const [cartItems, setCartItems] = useState<any[]>([])
-  // const [totalamountafterdiscount,setTotalAmountAfterDiscount]= useState(0)
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
+  const [subtotal, setSubtotal] = useState(0)
+  const [discount, setDiscount] = useState(0)
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null)
+  
   const { toast } = useToast()
-  // const { cartItems, subtotal, clearCart } = useCart()
-  const { subtotal, clearCart } = useCart()
-
+  const { clearCart } = useCart()
   const { user } = useAuth()
   const router = useRouter()
   const { Razorpay } = useRazorpay()
@@ -63,13 +63,50 @@ export default function CheckoutPage() {
     fetchCartItems()
   }, [])
 
-  const calculateSubtotal = () => {
-    return cartItems.reduce((total, item) => {
-      const price = item.product.variants[0]?.price || 0
-      return total + price * item.quantity
-    }, 0)
-  }
-  const total = calculateSubtotal
+  // Calculate subtotal whenever cart items change
+  useEffect(() => {
+    const calcSubtotal = () => {
+      const sum = cartItems.reduce((acc, item) => {
+        const price = item.product.variants[0]?.price || 0
+        return acc + price * item.quantity
+      }, 0)
+      setSubtotal(sum)
+    }
+    calcSubtotal()
+  }, [cartItems])
+
+  // Get promo code from localStorage and apply discount
+  useEffect(() => {
+    const promoString = localStorage.getItem("PROMOCODE");
+  
+    if (promoString) {
+      try {
+        const promocode = JSON.parse(promoString);
+        setAppliedPromoCode(promocode);
+        
+        const getCouponDiscount = async() => {
+          try {
+            const body = { "couponCode": promocode, "cart": cartItems }
+            const response = await apiClient('POST', `/api/coupons/apply-coupon`, body);
+            if (response?.success) {
+              setDiscount(response?.discount)
+            }    
+          } catch (error) {
+            console.error("Failed to apply saved promo code:", error);
+            localStorage.removeItem("PROMOCODE");
+            setAppliedPromoCode(null);
+          }
+        };
+  
+        if (promocode && cartItems.length > 0) {
+          getCouponDiscount();
+        }
+      } catch (error) {
+        console.error("Error parsing promo code from localStorage:", error);
+        localStorage.removeItem("PROMOCODE");
+      }
+    }
+  }, [cartItems]);
 
   useEffect(() => {
     const fetchAddresses = async () => {
@@ -101,7 +138,13 @@ export default function CheckoutPage() {
 
     setIsLoading(true)
     try {
-      const { order } = await apiClient("POST", "/api/order", { addressId: selectedAddressId })
+      // Include promoCode in order creation if available
+      const orderData = { 
+        addressId: selectedAddressId,
+        promoCode: appliedPromoCode || undefined
+      };
+      
+      const { order } = await apiClient("POST", "/api/order", orderData)
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: order.priceToPay,
@@ -111,6 +154,8 @@ export default function CheckoutPage() {
         handler: async (res: any) => {
           const resaa = await apiClient("POST", "/api/transaction/verify", res)
           if (resaa.ok) {
+            // Clear cart and promo code after successful order
+            localStorage.removeItem("PROMOCODE");
             const r = await apiClient("DELETE", "/api/cart/clear")
             if (r.ok) {
               router.push("/account/orders")
@@ -135,6 +180,11 @@ export default function CheckoutPage() {
     }
   }
 
+  // Calculate final totals
+  const totalWithDiscount = subtotal - discount
+  const shipping = subtotal > 0 ? 5.99 : 0 // Assuming fixed shipping
+  const total = totalWithDiscount + shipping
+
   if (cartItems.length === 0) {
     return (
       <div className="container py-10 text-center">
@@ -149,32 +199,6 @@ export default function CheckoutPage() {
       </div>
     )
   }
-
-  // useEffect(() => {
-  //   const promoString = localStorage.getItem("PROMOCODE");
-  
-  //   if (promoString) {
-  //     const promocode = JSON.parse(promoString);
-  
-  //     const getCouponDiscount = async() => {
-  //       try {
-  //         const body = { "couponCode": promocode, "cart": cartItems }
-  //         const response = await apiClient('POST', `/api/coupons/apply-coupon`, body);
-  //         if (response?.success) {
-  //           // setTotalAmountAfterDiscount(response?.netToPay)
-  //           console.log("777777777777777777777777:",response)
-  //         }    
-  //       } catch (error) {
-  //         localStorage.removeItem("PROMOCODE")
-  //       }
-  //     };
-  
-  //     if (promocode?.length > 0) {
-  //       getCouponDiscount();
-  //     }
-  //   }
-  // }, []);
-  
 
   return (
     <div className="container py-6">
@@ -251,16 +275,21 @@ export default function CheckoutPage() {
           </div>
         </div>
 
+        {/* Order Summary - Made to match the cart page */}
         <div>
           <div className="border rounded-lg p-6 space-y-6">
             <h2 className="text-lg font-medium">Order Summary</h2>
             <div className="space-y-4">
               {cartItems.map((item) => (
-                <div key={item.product.id} className="flex justify-between">
+                <div key={`${item.product._id}-${item.product.variants[0]._id}`} className="flex justify-between">
                   <div className="flex items-center gap-2">
                     <div className="w-10 h-10 bg-muted rounded-md overflow-hidden">
                       <img
-                        src={item.product.images[0] || "/placeholder.svg"}
+                        src={
+                          item.product.variants[0]?.images?.[0] ||
+                          item.product.images?.[0] ||
+                          "/placeholder.svg?height=100&width=100"
+                        }
                         alt={item.product.title}
                         className="h-full w-full object-cover"
                       />
@@ -273,12 +302,30 @@ export default function CheckoutPage() {
                 </div>
               ))}
 
-              <hr />
-              <div className="flex justify-between font-medium text-lg">
-                <span>Total</span>
-                <span>
-                  ₹{total()?.toFixed(2)}
-                </span>
+              <div className="space-y-2 pt-2">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span>₹{subtotal.toFixed(2)}</span>
+                </div>
+                
+                {discount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>Discount (Applied)</span>
+                    <span>-₹{discount.toFixed(2)}</span>
+                  </div>
+                )}
+                
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Shipping</span>
+                  <span>₹{shipping.toFixed(2)}</span>
+                </div>
+                
+                <Separator />
+                
+                <div className="flex justify-between font-medium text-lg">
+                  <span>Total</span>
+                  <span>₹{total.toFixed(2)}</span>
+                </div>
               </div>
             </div>
           </div>
