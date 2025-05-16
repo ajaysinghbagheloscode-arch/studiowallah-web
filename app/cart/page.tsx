@@ -12,6 +12,25 @@ import { Input } from "@/components/ui/input"
 import { apiClient } from "@/utils/FetchNodeServices"
 import { Skeleton } from "@/components/ui/skeleton"
 
+// Define a type for the coupon data based on the provided format
+interface CouponData {
+  code: string;
+  createdAt: string;
+  currentUsage: number;
+  discountType: "percentage" | "fixed";
+  discountValue: number;
+  isActive: boolean;
+  maxDiscountAmount?: number; // Optional, as it might not always be present for fixed discounts
+  minimumPurchase: number;
+  // ok: boolean; // These fields are unusual in data objects, usually part of response wrappers.
+  // status: number; // Will rely on isActive, dates, etc. for validation.
+  updatedAt: string;
+  usageLimit: number;
+  validFrom: string;
+  validTo: string;
+}
+
+
 export default function CartPage() {
   const { removeFromCart, updateQuantity, clearCart } = useCart()
   const { toast } = useToast()
@@ -22,6 +41,7 @@ export default function CartPage() {
   const [isApplyingPromo, setIsApplyingPromo] = useState(false)
   const [discount, setDiscount] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null) // To store the successfully applied promo code
 
   useEffect(() => {
     const fetchCartItems = async () => {
@@ -66,6 +86,9 @@ export default function CartPage() {
         return acc + price * item.quantity
       }, 0)
       setSubtotal(sum)
+      // Note: If a discount is applied, and cart changes, the discount might become invalid.
+      // A more advanced implementation would re-validate the applied coupon here.
+      // For this scope, discount is only reset by applying another code or clearing cart.
     }
     calcSubtotal()
   }, [cartItems])
@@ -92,30 +115,125 @@ export default function CartPage() {
     })
   }
 
-  const handleApplyPromo = () => {
-    setIsApplyingPromo(true)
-    setTimeout(() => {
-      if (promoCode.toLowerCase() === "discount10") {
-        const discountAmount = subtotal * 0.1
-        setDiscount(discountAmount)
-        toast({
-          title: "Promo code applied",
-          description: "10% discount has been applied to your order.",
-        })
+  const handleApplyPromo = async () => {
+    if (!promoCode.trim()) {
+      toast({
+        title: "Enter a promo code",
+        description: "Please enter a promo code to apply.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsApplyingPromo(true);
+    setDiscount(0); // Reset previous discount
+    setAppliedPromoCode(null); // Reset previously applied code
+
+    try {
+      const response = await apiClient('GET', `/api/coupons/${promoCode.trim()}`);
+
+      if (response && response.ok && response.data) {
+        const couponData: CouponData = response.data;
+
+        // Basic validation of coupon data structure
+        if (
+          typeof couponData.isActive !== 'boolean' ||
+          typeof couponData.discountType !== 'string' ||
+          !['percentage', 'fixed'].includes(couponData.discountType) ||
+          typeof couponData.discountValue !== 'number' ||
+          typeof couponData.minimumPurchase !== 'number' ||
+          typeof couponData.usageLimit !== 'number' ||
+          typeof couponData.currentUsage !== 'number' ||
+          !couponData.validFrom || !couponData.validTo ||
+          !couponData.code
+        ) {
+          console.error("Received malformed or incomplete coupon data:", couponData);
+          toast({
+            title: "Promo Code Error",
+            description: "Could not apply promo code due to unexpected data format.",
+            variant: "destructive",
+          });
+          setIsApplyingPromo(false);
+          return;
+        }
+
+        const now = new Date();
+        const validFromDate = new Date(couponData.validFrom);
+        const validToDate = new Date(couponData.validTo);
+        let errorMessage = "";
+
+        if (!couponData.isActive) {
+          errorMessage = "This promo code is not currently active.";
+        } else if (now < validFromDate) {
+          errorMessage = "This promo code is not valid yet.";
+        } else if (now > validToDate) {
+          errorMessage = "This promo code has expired.";
+        } else if (couponData.currentUsage >= couponData.usageLimit) {
+          errorMessage = "This promo code has reached its usage limit.";
+        } else if (subtotal < couponData.minimumPurchase) {
+          errorMessage = `Minimum purchase of ₹${couponData.minimumPurchase.toFixed(2)} required. Your subtotal is ₹${subtotal.toFixed(2)}.`;
+        }
+
+        if (errorMessage) {
+          toast({
+            title: "Promo Code Not Applicable",
+            description: errorMessage,
+            variant: "destructive",
+          });
+        } else {
+          let calculatedDiscount = 0;
+          if (couponData.discountType === "percentage") {
+            calculatedDiscount = (subtotal * couponData.discountValue) / 100;
+            if (couponData.maxDiscountAmount && couponData.maxDiscountAmount > 0) {
+              calculatedDiscount = Math.min(calculatedDiscount, couponData.maxDiscountAmount);
+            }
+          } else if (couponData.discountType === "fixed") {
+            calculatedDiscount = couponData.discountValue;
+          }
+
+          calculatedDiscount = Math.max(0, Math.min(calculatedDiscount, subtotal)); // Ensure discount is positive and not > subtotal
+
+          if (calculatedDiscount > 0) {
+            setDiscount(calculatedDiscount);
+            setAppliedPromoCode(couponData.code); // Store the applied code
+            toast({
+              title: "Promo Code Applied!",
+              description: `You've saved ₹${calculatedDiscount.toFixed(2)}.`,
+            });
+          } else {
+            toast({
+              title: "Promo Code Not Applicable",
+              description: "This promo code did not result in any discount for your current cart.",
+            });
+          }
+        }
       } else {
-        setDiscount(0)
+        let apiErrorMessage = "The promo code you entered is invalid or could not be found.";
+        if (response && response.error && typeof response.error.message === 'string') {
+          apiErrorMessage = response.error.message;
+        } else if (response && response.status === 404) {
+          apiErrorMessage = "Promo code not found."
+        }
         toast({
-          title: "Invalid promo code",
-          description: "The promo code you entered is invalid or expired.",
+          title: "Invalid Promo Code",
+          description: apiErrorMessage,
           variant: "destructive",
-        })
+        });
       }
-      setIsApplyingPromo(false)
-    }, 1000)
+    } catch (error) {
+      console.error("Error applying promo code:", error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred while applying the promo code.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsApplyingPromo(false);
+    }
   }
 
   const totalWithDiscount = subtotal - discount
-  const shipping = subtotal > 0 ? 5.99 : 0
+  const shipping = subtotal > 0 ? 5.99 : 0 // Assuming fixed shipping or free above a certain subtotal (not implemented here)
   const total = totalWithDiscount + shipping
 
   if (loading) {
@@ -154,7 +272,7 @@ export default function CartPage() {
     return (
       <div className="container px-4 md:px-6 py-10 text-center">
         <h1 className="text-2xl font-bold">Your Cart is Empty</h1>
-        <p className="mt-2 text-muted-foreground">Looks like you haven&apos;t added any items to your cart yet.</p>
+        <p className="mt-2 text-muted-foreground">Looks like you haven't added any items to your cart yet.</p>
         <Button asChild className="mt-4">
           <Link href="/products">
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -204,6 +322,7 @@ export default function CartPage() {
                       size="icon"
                       className="h-8 w-8"
                       onClick={() => handleQuantityChange(item.product._id, item.product.variants[0]._id, item.quantity + 1)}
+                      // Add disabled={item.quantity >= item.product.variants[0]?.stock} for stock check
                     >
                       +
                     </Button>
@@ -239,6 +358,7 @@ export default function CartPage() {
             setCartItems([])
             setSubtotal(0)
             setDiscount(0)
+            setAppliedPromoCode(null) // Reset applied promo code on clear cart
           }}>
             Clear Cart
           </Button>
@@ -256,7 +376,7 @@ export default function CartPage() {
             </div>
             {discount > 0 && (
               <div className="flex justify-between text-green-600">
-                <span>Discount</span>
+                <span>Discount ({appliedPromoCode || "Applied"})</span>
                 <span>-₹{discount.toFixed(2)}</span>
               </div>
             )}
@@ -272,13 +392,22 @@ export default function CartPage() {
           </div>
           <div className="space-y-2">
             <div className="flex space-x-2">
-              <Input placeholder="Promo code" value={promoCode} onChange={(e) => setPromoCode(e.target.value)} />
-              <Button onClick={handleApplyPromo} disabled={isApplyingPromo || !promoCode}>
+              <Input 
+                placeholder="Promo code" 
+                value={promoCode} 
+                onChange={(e) => setPromoCode(e.target.value)} 
+              />
+              <Button 
+                onClick={handleApplyPromo} 
+                disabled={isApplyingPromo || !promoCode.trim()}
+              >
                 {isApplyingPromo ? "Applying..." : "Apply"}
               </Button>
             </div>
-            {promoCode.toLowerCase() === "discount10" && discount > 0 && (
-              <p className="text-xs text-green-600">Promo code "DISCOUNT10" applied!</p>
+            {appliedPromoCode && discount > 0 && (
+              <p className="text-sm text-green-600 mt-1">
+                Promo code <span className="font-semibold">"{appliedPromoCode}"</span> applied!
+              </p>
             )}
           </div>
           <Button className="w-full" asChild>
