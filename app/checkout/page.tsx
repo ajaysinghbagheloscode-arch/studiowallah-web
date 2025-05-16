@@ -19,7 +19,7 @@ export default function CheckoutPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [addresses, setAddresses] = useState([])
   const [cartItems, setCartItems] = useState<any[]>([])
-
+  // const [totalamountafterdiscount,setTotalAmountAfterDiscount]= useState(0)
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
   const { toast } = useToast()
   // const { cartItems, subtotal, clearCart } = useCart()
@@ -34,7 +34,7 @@ export default function CheckoutPage() {
       try {
         const res = await apiClient("GET", "/api/cart")
         if (res.ok) {
-          const formattedItems = res.data.map((item) => ({
+          const formattedItems = res.data.map((item: any) => ({
             product: {
               _id: item.productId,
               title: item.title,
@@ -150,6 +150,31 @@ export default function CheckoutPage() {
     )
   }
 
+  // useEffect(() => {
+  //   const promoString = localStorage.getItem("PROMOCODE");
+  
+  //   if (promoString) {
+  //     const promocode = JSON.parse(promoString);
+  
+  //     const getCouponDiscount = async() => {
+  //       try {
+  //         const body = { "couponCode": promocode, "cart": cartItems }
+  //         const response = await apiClient('POST', `/api/coupons/apply-coupon`, body);
+  //         if (response?.success) {
+  //           // setTotalAmountAfterDiscount(response?.netToPay)
+  //           console.log("777777777777777777777777:",response)
+  //         }    
+  //       } catch (error) {
+  //         localStorage.removeItem("PROMOCODE")
+  //       }
+  //     };
+  
+  //     if (promocode?.length > 0) {
+  //       getCouponDiscount();
+  //     }
+  //   }
+  // }, []);
+  
 
   return (
     <div className="container py-6">
