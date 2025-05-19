@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { apiClient } from "@/utils/FetchNodeServices"
 import { useToast } from "@/hooks/use-toast"
+import Image from "next/image"
 
 
 export default function Header() {
@@ -201,7 +202,14 @@ export default function Header() {
           </SheetContent>
         </Sheet>
         <Link href="/" className="ml-4 md:ml-0 flex items-center">
-          <span className="text-xl font-bold">GiftGinnie</span>
+          <span className="text-xl font-bold">
+            <Image
+              src="/GiftGinnielogo.svg"
+              width={50}
+              height={50}
+              alt="logo"
+            />
+          </span>
         </Link>
         <nav className="mx-6 hidden md:flex items-center space-x-4 lg:space-x-6">
           {routes.map((route) => (
