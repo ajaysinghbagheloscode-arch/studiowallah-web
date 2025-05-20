@@ -131,10 +131,9 @@ export default function CartPage() {
 
     try {
       const body = { "couponCode": promoCode.trim(), "cart": cartItems }
-      console.log("XXXXXXXXXXXXXXXXXXXX:", body)
       const response = await apiClient('POST', `/api/coupons/apply-coupon`, body);
       console.log("DDDDDDDDDDDDDDDDDD:", response)
-      if (response?.success) {
+      if (response?.ok) {
         localStorage.setItem("PROMOCODE",JSON.stringify(promoCode))
         setDiscount(response?.discount)
         toast({
@@ -150,6 +149,7 @@ export default function CartPage() {
       }
 
     } catch (error) {
+      console.log("DDDDDDDDDDDDDDDD:",error)
       localStorage.removeItem("PROMOCODE")
       toast({
         title: "Error",
@@ -163,7 +163,7 @@ export default function CartPage() {
 
   const totalWithDiscount = subtotal - discount
   const shipping = subtotal > 0 ? 5.99 : 0 // Assuming fixed shipping or free above a certain subtotal (not implemented here)
-  const total = totalWithDiscount + shipping
+  const total = totalWithDiscount
 
   if (loading) {
     return (
