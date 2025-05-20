@@ -279,7 +279,7 @@ export default function OrderDetailsPage({ }) {
                 {order?.products?.map((item: any) => (
                   <div key={item?._id} className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <img src={item?.variant?.images[0]} alt={item?.variant?._id} className="w-16 h-16 object-cover" />
+                      <img src={item?.variant?.images?.[0]} alt={item?.variant?._id} className="w-16 h-16 object-cover" />
                       <div>
                         <p className="text-sm font-medium">{item?.variant?.color}</p>
                         <p className="text-sm text-muted-foreground">Variant: {item?.variant?._id?.slice(0, 10)
