@@ -145,6 +145,7 @@ export default function CheckoutPage() {
       };
       
       const { order } = await apiClient("POST", "/api/order", orderData)
+      console.log("orrrrrrrrrrrrrrrrr:",order)
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: order.priceToPay,
@@ -183,7 +184,7 @@ export default function CheckoutPage() {
   // Calculate final totals
   const totalWithDiscount = subtotal - discount
   const shipping = subtotal > 0 ? 5.99 : 0 // Assuming fixed shipping
-  const total = totalWithDiscount + shipping
+  const total = totalWithDiscount
 
   if (cartItems.length === 0) {
     return (
@@ -315,10 +316,10 @@ export default function CheckoutPage() {
                   </div>
                 )}
                 
-                <div className="flex justify-between">
+                {/* <div className="flex justify-between">
                   <span className="text-muted-foreground">Shipping</span>
                   <span>₹{shipping.toFixed(2)}</span>
-                </div>
+                </div> */}
                 
                 <Separator />
                 

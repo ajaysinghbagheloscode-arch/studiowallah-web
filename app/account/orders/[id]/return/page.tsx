@@ -17,7 +17,7 @@ import { useToast } from "@/hooks/use-toast"
 import { Separator } from "@/components/ui/separator"
 
 const returnFormSchema = z.object({
-  items: z.array(z.string()).refine((value) => value.length > 0, {
+  items: z.array(z.string()).refine((value) => value?.length > 0, {
     message: "You must select at least one item to return",
   }),
   reason: z.string().min(1, { message: "Please select a return reason" }),
