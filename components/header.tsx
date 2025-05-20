@@ -72,11 +72,11 @@ export default function Header() {
       label: "Categories",
       active: pathname === "/categories",
     },
-    {
-      href: "/occasions",
-      label: "Occasions",
-      active: pathname === "/occasions",
-    },
+    // {
+    //   href: "/occasions",
+    //   label: "Occasions",
+    //   active: pathname === "/occasions",
+    // },
   ]
   const Logout = async() =>{
     try{
@@ -141,13 +141,13 @@ export default function Header() {
                   <Package className="h-5 w-5" />
                   Categories
                 </Link>
-                <Link
+                {/* <Link
                   href="/occasions"
                   className="flex items-center gap-2 px-3 py-2 text-muted-foreground hover:text-foreground"
                 >
                   <Package className="h-5 w-5" />
                   Occasions
-                </Link>
+                </Link> */}
                 {user ? (
                   <>
                     <Link

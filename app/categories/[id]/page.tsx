@@ -1,108 +1,34 @@
-// import { Suspense } from "react"
-// import Link from "next/link"
-// import { ArrowLeft } from "lucide-react"
-
-// import { Button } from "@/components/ui/button"
-// import { Skeleton } from "@/components/ui/skeleton"
-// import { ProductCard } from "@/components/product-card"
-// import { getCategoryById, getProducts } from "@/lib/api"
-
-// export default async function CategoryPage({ params }: { params: { id: string } }) {
-//   const category = await getCategoryById(params.id)
-//   const products = await getProducts({ category: params.id })
-
-//   if (!category) {
-//     return (
-//       <div className="container px-4 md:px-6 py-10 text-center">
-//         <h1 className="text-2xl font-bold">Category not found</h1>
-//         <p className="mt-2 text-muted-foreground">
-//           The category you are looking for does not exist or has been removed.
-//         </p>
-//         <Button asChild className="mt-4">
-//           <Link href="/categories">
-//             <ArrowLeft className="mr-2 h-4 w-4" />
-//             Back to Categories
-//           </Link>
-//         </Button>
-//       </div>
-//     )
-//   }
-
-//   return (
-//     <div className="container px-4 md:px-6 py-6">
-//       <Link
-//         href="/categories"
-//         className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground mb-6"
-//       >
-//         <ArrowLeft className="mr-1 h-4 w-4" />
-//         Back to Categories
-//       </Link>
-//       <div className="flex flex-col gap-4 md:gap-8">
-//         <div>
-//           <h1 className="text-3xl font-bold tracking-tight">{category.name}</h1>
-//           <p className="text-muted-foreground">{category.description}</p>
-//         </div>
-//         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-//           <Suspense fallback={<ProductSkeletons count={8} />}>
-//             {products.length > 0 ? (
-//               products.map((product) => <ProductCard key={product.id} product={product} />)
-//             ) : (
-//               <div className="col-span-full text-center py-12">
-//                 <h2 className="text-xl font-semibold">No products found</h2>
-//                 <p className="text-muted-foreground mt-2">
-//                   We couldn't find any products in this category. Check back later!
-//                 </p>
-//               </div>
-//             )}
-//           </Suspense>
-//         </div>
-//       </div>
-//     </div>
-//   )
-// }
-
-// function ProductSkeletons({ count }: { count: number }) {
-//   return (
-//     <>
-//       {Array(count)
-//         .fill(0)
-//         .map((_, i) => (
-//           <div key={i} className="space-y-2">
-//             <Skeleton className="h-[200px] w-full rounded-lg" />
-//             <Skeleton className="h-4 w-full" />
-//             <Skeleton className="h-4 w-24" />
-//             <Skeleton className="h-4 w-16" />
-//           </div>
-//         ))}
-//     </>
-//   )
-// }
-
-
-
-
 "use client"
 
-import { Suspense, useEffect, useState } from "react"
+import { useEffect, useState, use } from "react"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
-import { ProductCard } from "@/components/product-card"
 import { apiClient } from "@/utils/FetchNodeServices"
 
-export default function CategoryPage({ params }: { params: { id: string } }) {
-  const [products, setProducts] = useState([])
+type SubCategory = {
+  _id: string
+  name: string
+  description: string
+  image: string
+  products: string[]
+}
+
+export default function CategoryPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params)
+  const [subCategories, setSubCategories] = useState<SubCategory[]>([])
   const [category, setCategory] = useState<{ name: string; description: string } | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
 
-  const fetchProduct = async () => {
+  const fetchCategory = async () => {
     setLoading(true)
     try {
-      const response = await apiClient("GET", `/api/subCategory/single/${params.id}`)
+      const response = await apiClient("GET", `/api/category/${resolvedParams.id}`)
       if (response.ok) {
-        setProducts(response.data.products || [])
-        setCategory({ name: response.data.name, description: response.data.description })
+        const { name, description, subCategories } = response.data
+        setCategory({ name, description })
+        setSubCategories(subCategories)
       } else {
         alert(response.message)
       }
@@ -114,8 +40,8 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
   }
 
   useEffect(() => {
-    fetchProduct()
-  }, [params.id])
+    fetchCategory()
+  }, [resolvedParams.id])
 
   return (
     <div className="container px-4 md:px-6 py-6">
@@ -142,14 +68,25 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {loading ? (
-            <ProductSkeletons count={8} />
-          ) : products.length > 0 ? (
-            products.map((product) => <ProductCard key={product._id} product={product} />)
+            <SubCategorySkeletons count={4} />
+          ) : subCategories.length > 0 ? (
+            subCategories.map((sub) => (
+              <div key={sub._id} className="border rounded-lg overflow-hidden shadow-sm">
+                <img src={sub.image} alt={sub.name} className="w-full h-40 object-cover" />
+                <div className="p-4">
+                  <h3 className="text-lg font-semibold">{sub.name}</h3>
+                  <p className="text-sm text-muted-foreground">{sub.description}</p>
+                  <p className="mt-2 text-sm font-medium">
+                    {sub.products.length} product{sub.products.length !== 1 && "s"}
+                  </p>
+                </div>
+              </div>
+            ))
           ) : (
             <div className="col-span-full text-center py-12">
-              <h2 className="text-xl font-semibold">No products found</h2>
+              <h2 className="text-xl font-semibold">No subcategories found</h2>
               <p className="text-muted-foreground mt-2">
-                We couldn't find any products in this category. Check back later!
+                This category currently has no subcategories. Check back later!
               </p>
             </div>
           )}
@@ -159,15 +96,15 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
   )
 }
 
-function ProductSkeletons({ count }: { count: number }) {
+function SubCategorySkeletons({ count }: { count: number }) {
   return (
     <>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="space-y-2">
-          <Skeleton className="h-[200px] w-full rounded-lg" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-40 w-full rounded-lg" />
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-4 w-1/3" />
         </div>
       ))}
     </>

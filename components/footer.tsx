@@ -47,8 +47,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/gift-finder" className="text-sm text-muted-foreground hover:text-foreground">
-                  Gift Finder
+                <Link href="#search" className="text-sm text-muted-foreground hover:text-foreground">
+                Search Products
                 </Link>
               </li>
             </ul>
