@@ -23,6 +23,7 @@ declare module "jspdf" {
     };
   }
 }
+
 export default function OrderDetailsPage({ }) {
   const { id } = useParams()
   const router = useRouter()
