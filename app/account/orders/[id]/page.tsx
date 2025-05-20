@@ -285,8 +285,8 @@ export default function OrderDetailsPage({ }) {
                         }</p>
                         <p className="text-sm text-muted-foreground">
                           Description:{" "}
-                          {showFull ? item?.variant.description : item?.variant.description.slice(0, 20)}
-                          {item?.variant.description.length > 20 && (
+                          {showFull ? item?.variant?.description : item?.variant.description.slice(0, 20)}
+                          {item?.variant?.description?.length > 20 && (
                             <button
                               onClick={() => setShowFull(!showFull)}
                               className="text-blue-500 underline ml-1"

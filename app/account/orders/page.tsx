@@ -119,7 +119,7 @@ export default function OrdersPage() {
               <p className="text-muted-foreground">View and track your orders</p>
             </div>
 
-            {orders.length > 0 ? (
+            {orders?.length > 0 ? (
               <div className="border rounded-lg">
                 <Table>
                   <TableHeader>
@@ -151,10 +151,10 @@ export default function OrdersPage() {
                           </Badge>
                         </TableCell>
                         <TableCell>₹{order.totalAmount.toFixed(2)}</TableCell>
-                        <TableCell>{order.products.length} items</TableCell>
+                        <TableCell>{order?.products?.length} items</TableCell>
                         <TableCell className="text-right">
                           <Button variant="ghost" size="sm" asChild>
-                            <Link href={`/account/orders/${order._id}`}>View</Link>
+                            <Link href={`/account/orders/${order?._id}`}>View</Link>
                           </Button>
                         </TableCell>
                       </TableRow>
