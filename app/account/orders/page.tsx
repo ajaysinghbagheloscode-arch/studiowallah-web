@@ -32,6 +32,7 @@ type UserType = {
   name: string
   email: string
 }
+
 export default function OrdersPage() {
   // const { user } = useAuth()
   const router = useRouter()
