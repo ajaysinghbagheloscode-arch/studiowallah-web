@@ -30,7 +30,7 @@ export default function OrderDetailsPage({ }) {
   const [isGeneratingInvoice, setIsGeneratingInvoice] = useState(false)
   const [order, setOrder] = useState<any>(null)
   const [user, setUser] = useState<any>()
-
+  const [showFull, setShowFull] = useState(false);
   useEffect(() => {
     const storedData = localStorage.getItem("userData")
     if (storedData) {
@@ -49,27 +49,30 @@ export default function OrderDetailsPage({ }) {
           title: "Something went wrong",
           description: "We couldn't fetch the order details.",
           variant: "destructive",
-        });      }
+        });
+      }
     }
 
     fetchOrderByOrderId()
   }, [id])
 
   const handleDownloadInvoice = () => {
+    setIsGeneratingInvoice(true);
+
     const doc = new jsPDF();
-  
+
     doc.setFont("helvetica");
     doc.setFontSize(18);
     doc.text("Gift Ginnie", 14, 15);
-  
+
     doc.setFontSize(16);
     doc.text("Invoice", 14, 25);
-  
+
     doc.setFontSize(12);
     doc.text(`Customer: ${user?.name}`, 14, 35);
     doc.text(`Email: ${user?.email}`, 14, 41);
     doc.text(`Phone: ${user?.phone}`, 14, 47);
-  
+
     const addr = order.address;
     doc.text("Shipping Address:", 14, 55);
     doc.text(
@@ -77,13 +80,13 @@ export default function OrderDetailsPage({ }) {
       14,
       61
     );
-  
+
     doc.text(`Order ID: ${order._id}`, 14, 71);
     doc.text(`Order Date: ${new Date(order.createdAt).toLocaleString()}`, 14, 77);
     doc.text(`Payment Status: ${order.paymentStatus}`, 14, 83);
     doc.text(`Order Status: ${order.status}`, 14, 89);
-  
-    const productRows = order.products.map((item:any, index:number) => [
+
+    const productRows = order.products.map((item: any, index: number) => [
       index + 1,
       item.title,
       item.description || "-",
@@ -91,25 +94,25 @@ export default function OrderDetailsPage({ }) {
       item.price || item.product?.price || 0,
       (item.quantity * (item.price || item.product?.price || 0)).toFixed(2),
     ]);
-  
+
     autoTable(doc, {
       startY: 95,
       head: [["#", "Title", "Description", "Qty", "Price", "Total"]],
       body: productRows,
     });
-  
+
     const finalY = doc.lastAutoTable?.finalY || 100;
-  
+
     doc.setFontSize(12);
     doc.setFont("helvetica");
     doc.text(`Subtotal: Rs. ${order.totalAmount}`, 14, finalY + 10);
     doc.text(`Discount: Rs. ${order.discount || 0}`, 14, finalY + 16);
     doc.text(`Price to Pay: Rs. ${order.priceToPay}`, 14, finalY + 22);
-  
+
     doc.save(`Invoice_${order._id}.pdf`);
-    setIsGeneratingInvoice(true);
+    setIsGeneratingInvoice(false);
   };
-  
+
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -183,6 +186,7 @@ export default function OrderDetailsPage({ }) {
       { date: order?.deliveredAt, status: "Delivered", color: "green" },
     ]
 
+    console.log("ORDERSSSSSSSSSSSSSS:", order)
     return (
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Timeline</h3>
@@ -274,13 +278,29 @@ export default function OrderDetailsPage({ }) {
                 {order?.products?.map((item: any) => (
                   <div key={item?._id} className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <img src={item?.image} alt={item?.name} className="w-16 h-16 object-cover" />
+                      <img src={item?.variant?.images[0]} alt={item?.variant?._id} className="w-16 h-16 object-cover" />
                       <div>
-                        <p className="text-sm font-medium">{item?.name}</p>
-                        <p className="text-sm text-muted-foreground">Variant: {item?.variant}</p>
+                        <p className="text-sm font-medium">{item?.variant?.color}</p>
+                        <p className="text-sm text-muted-foreground">Variant: {item?.variant?._id?.slice(0, 10)
+                        }</p>
+                        <p className="text-sm text-muted-foreground">
+                          Description:{" "}
+                          {showFull ? item?.variant.description : item?.variant.description.slice(0, 20)}
+                          {item?.variant.description.length > 20 && (
+                            <button
+                              onClick={() => setShowFull(!showFull)}
+                              className="text-blue-500 underline ml-1"
+                            >
+                              {showFull ? "less" : "...more"}
+                            </button>
+                          )}
+                        </p>
+
+                        <p className="text-sm text-muted-foreground mt-1">Color :&nbsp;{item?.variant?.color}</p>
                       </div>
                     </div>
-                    <p className="text-sm">₹{item?.price}</p>
+
+                    <p className="text-sm">₹{item?.variant?.price}</p>
                   </div>
                 ))}
               </div>
