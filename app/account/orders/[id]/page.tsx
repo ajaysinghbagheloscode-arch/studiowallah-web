@@ -265,7 +265,7 @@ export default function OrderDetailsPage({ }) {
                   <div className="space-y-4">
                     <h3 className="text-lg font-semibold">Payment Details</h3>
                     <p>Method: {order?.paymentStatus}</p>
-                    <p>Paid Amount: ₹{order?.totalAmount}</p>
+                    <p>Paid Amount: ₹{order?.priceToPay}</p>
                   </div>
                 </div>
               </div>
