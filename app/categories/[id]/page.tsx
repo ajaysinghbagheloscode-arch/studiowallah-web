@@ -2,6 +2,7 @@
 
 import { useEffect, useState, use } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
@@ -16,6 +17,7 @@ type SubCategory = {
 }
 
 export default function CategoryPage({ params }: { params: Promise<{ id: string }> }) {
+  const router = useRouter()
   const resolvedParams = use(params)
   const [subCategories, setSubCategories] = useState<SubCategory[]>([])
   const [category, setCategory] = useState<{ name: string; description: string } | null>(null)
@@ -25,6 +27,7 @@ export default function CategoryPage({ params }: { params: Promise<{ id: string 
     setLoading(true)
     try {
       const response = await apiClient("GET", `/api/category/${resolvedParams.id}`)
+      console.log("response6666666666666666666",response?.data)
       if (response.ok) {
         const { name, description, subCategories } = response.data
         setCategory({ name, description })
@@ -71,8 +74,8 @@ export default function CategoryPage({ params }: { params: Promise<{ id: string 
             <SubCategorySkeletons count={4} />
           ) : subCategories.length > 0 ? (
             subCategories.map((sub) => (
-              <div key={sub._id} className="border rounded-lg overflow-hidden shadow-sm">
-                <img src={sub.image} alt={sub.name} className="w-full h-40 object-cover" />
+              <div key={sub._id} className="border rounded-lg overflow-hidden shadow-sm" onClick={() => router.push(`/subCategory/${sub._id}`)}>
+                <img src={sub.image} alt={sub.name} className="w-full h-64 object-cover" />
                 <div className="p-4">
                   <h3 className="text-lg font-semibold">{sub.name}</h3>
                   <p className="text-sm text-muted-foreground">{sub.description}</p>
