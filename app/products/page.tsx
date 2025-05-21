@@ -14,7 +14,7 @@ export default function ProductsPage() {
   const [products, setProducts] = useState([])
   const [totalPages, setTotalPages] = useState(1)
   const [page, setPage] = useState(1)
-  const [filters, setFilters] = useState({}) // from filter component
+  const [filters, setFilters] = useState({})
 
   const handlePageChange = (e: any, value: number) => {
     setPage(value)
