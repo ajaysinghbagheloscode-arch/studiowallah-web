@@ -67,7 +67,7 @@ export default function Home() {
 
       {/* Search Section */}
       <section className="container px-4 md:px-6 py-6">
-        <div className="mx-auto max-w-3xl space-y-4 text-center">
+        <div id="search" className="mx-auto max-w-3xl space-y-4 text-center">
           <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">Find the Perfect Gift</h2>
           <p className="text-gray-500 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed dark:text-gray-400">
             Discover unique and thoughtful gifts for every occasion

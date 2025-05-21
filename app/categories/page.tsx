@@ -6,8 +6,15 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { apiClient } from "@/utils/FetchNodeServices"
 import { toast } from "@/hooks/use-toast"
 
-export default  function CategoriesPage() {
-  const [categories ,setCategories] = useState([])
+interface Category {
+  _id: string
+  name: string
+  description: string
+  image: string
+}
+
+export default function CategoriesPage() {
+  const [categories, setCategories] = useState<Category[]>([])
   const fetchCategory=async()=>{
     try {
       const response = await apiClient("GET", `/api/category`)

@@ -1,25 +1,37 @@
 "use client"
 
-import { Suspense, useEffect, useState } from "react"
+import { useEffect, useState, use } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
-import { ProductCard } from "@/components/product-card"
 import { apiClient } from "@/utils/FetchNodeServices"
 
-export default function CategoryPage({ params }: { params: { id: string } }) {
-  const [products, setProducts] = useState([])
+type SubCategory = {
+  _id: string
+  name: string
+  description: string
+  image: string
+  products: string[]
+}
+
+export default function CategoryPage({ params }: { params: Promise<{ id: string }> }) {
+  const router = useRouter()
+  const resolvedParams = use(params)
+  const [subCategories, setSubCategories] = useState<SubCategory[]>([])
   const [category, setCategory] = useState<{ name: string; description: string } | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
 
-  const fetchProduct = async () => {
+  const fetchCategory = async () => {
     setLoading(true)
     try {
-      const response = await apiClient("GET", `/api/subCategory/single/${params.id}`)
+      const response = await apiClient("GET", `/api/category/${resolvedParams.id}`)
+      console.log("response6666666666666666666",response?.data)
       if (response.ok) {
-        setProducts(response.data.products || [])
-        setCategory({ name: response.data.name, description: response.data.description })
+        const { name, description, subCategories } = response.data
+        setCategory({ name, description })
+        setSubCategories(subCategories)
       } else {
         alert(response.message)
       }
@@ -31,8 +43,8 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
   }
 
   useEffect(() => {
-    fetchProduct()
-  }, [params.id])
+    fetchCategory()
+  }, [resolvedParams.id])
 
   return (
     <div className="container px-4 md:px-6 py-6">
@@ -59,14 +71,25 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {loading ? (
-            <ProductSkeletons count={8} />
-          ) : products.length > 0 ? (
-            products.map((product) => <ProductCard key={product._id} product={product} />)
+            <SubCategorySkeletons count={4} />
+          ) : subCategories.length > 0 ? (
+            subCategories.map((sub) => (
+              <div key={sub._id} className="border rounded-lg overflow-hidden shadow-sm" onClick={() => router.push(`/subCategory/${sub._id}`)}>
+                <img src={sub.image} alt={sub.name} className="w-full h-64 object-cover" />
+                <div className="p-4">
+                  <h3 className="text-lg font-semibold">{sub.name}</h3>
+                  <p className="text-sm text-muted-foreground">{sub.description}</p>
+                  <p className="mt-2 text-sm font-medium">
+                    {sub.products.length} product{sub.products.length !== 1 && "s"}
+                  </p>
+                </div>
+              </div>
+            ))
           ) : (
             <div className="col-span-full text-center py-12">
-              <h2 className="text-xl font-semibold">No products found</h2>
+              <h2 className="text-xl font-semibold">No subcategories found</h2>
               <p className="text-muted-foreground mt-2">
-                We couldn't find any products in this category. Check back later!
+                This category currently has no subcategories. Check back later!
               </p>
             </div>
           )}
@@ -76,15 +99,15 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
   )
 }
 
-function ProductSkeletons({ count }: { count: number }) {
+function SubCategorySkeletons({ count }: { count: number }) {
   return (
     <>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="space-y-2">
-          <Skeleton className="h-[200px] w-full rounded-lg" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-40 w-full rounded-lg" />
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-4 w-1/3" />
         </div>
       ))}
     </>
