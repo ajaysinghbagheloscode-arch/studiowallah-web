@@ -68,14 +68,14 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!user) {
-      toast({
-        title: "Login required",
-        description: "Please login to submit a review.",
-        variant: "destructive",
-      })
-      return
-    }
+    // if (!user) {
+    //   toast({
+    //     title: "Login required",
+    //     description: "Please login to submit a review.",
+    //     variant: "destructive",
+    //   })
+    //   return
+    // }
 
     if (rating === 0) {
       toast({
