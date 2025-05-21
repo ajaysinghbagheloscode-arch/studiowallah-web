@@ -145,7 +145,6 @@ export default function CheckoutPage() {
       };
       
       const { order } = await apiClient("POST", "/api/order", orderData)
-      console.log("orrrrrrrrrrrrrrrrr:",order)
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: order.priceToPay,
