@@ -42,7 +42,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/occasions" className="text-sm text-muted-foreground hover:text-foreground">
+                <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
                   Occasions
                 </Link>
               </li>
