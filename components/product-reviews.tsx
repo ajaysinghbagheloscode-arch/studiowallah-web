@@ -2,15 +2,30 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Star, ThumbsUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
+import { apiClient } from "@/utils/FetchNodeServices"
 
 interface ProductReviewsProps {
   productId: string
+}
+
+interface Review {
+  _id: string
+  user: {
+    _id: string
+    name: string
+    email: string
+  }
+  rating: number
+  comment: string
+  product: string
+  createdAt: string
+  updatedAt: string
 }
 
 export function ProductReviews({ productId }: ProductReviewsProps) {
@@ -20,39 +35,37 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
   const [hoveredRating, setHoveredRating] = useState(0)
   const [reviewText, setReviewText] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [reviews, setReviews] = useState<Review[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
-  // Mock reviews data
-  const reviews = [
-    {
-      id: "1",
-      userId: "user1",
-      userName: "Jane Smith",
-      rating: 5,
-      text: "This product exceeded my expectations! The quality is excellent and it arrived earlier than expected. Would definitely recommend to anyone looking for a thoughtful gift.",
-      date: "2023-05-15",
-      helpful: 12,
-    },
-    {
-      id: "2",
-      userId: "user2",
-      userName: "Michael Johnson",
-      rating: 4,
-      text: "Great product for the price. The recipient loved it and the packaging was very nice. Would buy again.",
-      date: "2023-04-22",
-      helpful: 8,
-    },
-    {
-      id: "3",
-      userId: "user3",
-      userName: "Sarah Williams",
-      rating: 3,
-      text: "The product is good but the delivery took longer than expected. The quality is decent for the price.",
-      date: "2023-03-10",
-      helpful: 3,
-    },
-  ]
+  useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        const response = await apiClient("GET", `/api/review/product/${productId}`)
+        if (response.ok) {
+          setReviews(response.data)
+        } else {
+          toast({
+            title: "Error",
+            description: "Failed to fetch reviews",
+            variant: "destructive",
+          })
+        }
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to fetch reviews",
+          variant: "destructive",
+        })
+      } finally {
+        setIsLoading(false)
+      }
+    }
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+    fetchReviews()
+  }, [productId, toast])
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!user) {
@@ -75,16 +88,53 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
 
     setIsSubmitting(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      toast({
-        title: "Review submitted",
-        description: "Thank you for your feedback!",
+    try {
+      const response = await apiClient("POST", "/api/review", {
+        productId,
+        rating: rating.toString(),
+        comment: reviewText,
       })
-      setRating(0)
-      setReviewText("")
+
+      if (response.ok) {
+        toast({
+          title: "Review submitted",
+          description: "Thank you for your feedback!",
+        })
+        setRating(0)
+        setReviewText("")
+        // Refresh reviews after submitting
+        const reviewsResponse = await apiClient("GET", `/api/review/product/${productId}`)
+        if (reviewsResponse.ok) {
+          setReviews(reviewsResponse.data)
+        }
+      } else {
+        // Handle specific error cases from the backend
+        if (response.status === 403) {
+          console.log("asdasdadasd")
+          toast({
+            title: "Purchase Required",
+            description: "You can only review products that you have purchased and received.",
+            variant: "destructive",
+          })
+        } else if (response.status === 400 && response.message?.includes('already reviewed')) {
+          toast({
+            title: "Review Already Submitted",
+            description: "You have already reviewed this product.",
+            variant: "destructive",
+          })
+        } else {
+          throw new Error(response.message || 'Failed to submit review')
+        }
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to submit review. Please try again.",
+        variant: "destructive",
+      })
+    } finally {
       setIsSubmitting(false)
-    }, 1000)
+    }
   }
 
   return (
@@ -92,40 +142,42 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
       <h2 className="text-2xl font-bold">Customer Reviews</h2>
 
       <div className="space-y-6">
-        {reviews.map((review) => (
-          <div key={review.id} className="border-b pb-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
-                  {review.userName.charAt(0)}
+        {isLoading ? (
+          <div>Loading reviews...</div>
+        ) : reviews.length === 0 ? (
+          <div>No reviews yet. Be the first to review this product!</div>
+        ) : (
+          reviews.map((review) => (
+            <div key={review._id} className="border-b pb-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+                    {review.user.name.charAt(0)}
+                  </div>
+                  <div>
+                    <p className="font-medium">{review.user.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(review.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-medium">{review.userName}</p>
-                  <p className="text-xs text-muted-foreground">{new Date(review.date).toLocaleDateString()}</p>
+                <div className="flex items-center">
+                  {Array(5)
+                    .fill(0)
+                    .map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-4 w-4 ${
+                          i < review.rating ? "fill-primary text-primary" : "fill-muted text-muted-foreground"
+                        }`}
+                      />
+                    ))}
                 </div>
               </div>
-              <div className="flex items-center">
-                {Array(5)
-                  .fill(0)
-                  .map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-4 w-4 ${
-                        i < review.rating ? "fill-primary text-primary" : "fill-muted text-muted-foreground"
-                      }`}
-                    />
-                  ))}
-              </div>
+              <p className="mt-2 text-sm">{review.comment}</p>
             </div>
-            <p className="mt-2 text-sm">{review.text}</p>
-            <div className="mt-2 flex items-center text-sm text-muted-foreground">
-              <Button variant="ghost" size="sm" className="h-8 gap-1">
-                <ThumbsUp className="h-4 w-4" />
-                Helpful ({review.helpful})
-              </Button>
-            </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
 
       <div className="border-t pt-6">
