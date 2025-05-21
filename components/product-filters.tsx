@@ -1,94 +1,41 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { apiClient } from "@/utils/FetchNodeServices"
 
-export function ProductFilters() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-
-  const [priceRange, setPriceRange] = useState({
-    min: searchParams.get("minPrice") || "",
-    max: searchParams.get("maxPrice") || "",
-  })
-
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(
-    searchParams.get("categories")?.split(",") || [],
-  )
-
-  const [selectedColors, setSelectedColors] = useState<string[]>(searchParams.get("colors")?.split(",") || [])
-
-  const [isGift, setIsGift] = useState<boolean>(searchParams.get("isGift") === "true")
+export function ProductFilters({ setFilters, setPage }: any) {
+  const [priceRange, setPriceRange] = useState({ min: "", max: "" })
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [selectedColors, setSelectedColors] = useState<string[]>([])
+  const [isGift, setIsGift] = useState<boolean>(false)
   const [categories, setCategories] = useState([])
 
-
   const handleCategoryChange = (category: string) => {
-    setSelectedCategories((prev) => {
-      if (prev.includes(category)) {
-        return prev.filter((c) => c !== category)
-      } else {
-        return [...prev, category]
-      }
-    })
+    setSelectedCategories((prev) =>
+      prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category]
+    )
   }
 
   const handleColorChange = (color: string) => {
-    setSelectedColors((prev) => {
-      if (prev.includes(color)) {
-        return prev.filter((c) => c !== color)
-      } else {
-        return [...prev, color]
-      }
-    })
+    setSelectedColors((prev) =>
+      prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color]
+    )
   }
-
-  const fetchCategory = async () => {
-    try {
-      const response = await apiClient("GET", `/api/category`)
-      if (response.ok) {
-        setCategories(response.data)
-      } else {
-        alert(response.message)
-      }
-    } catch (error: any) {
-      console.error(error.message);
-    }
-  }
-
-  useEffect(() => {
-    fetchCategory()
-  }, [])
 
   const applyFilters = () => {
-    const params = new URLSearchParams()
+    const body: any = {}
+    if (selectedCategories.length) body.subCategory = selectedCategories
+    if (selectedColors.length) body.colors = selectedColors
+    if (priceRange.min) body.minPrice = Number(priceRange.min)
+    if (priceRange.max) body.maxPrice = Number(priceRange.max)
+    if (isGift) body.isGift = true
 
-    if (selectedCategories.length > 0) {
-      params.set("categories", selectedCategories.join(","))
-    }
-
-    if (selectedColors.length > 0) {
-      params.set("colors", selectedColors.join(","))
-    }
-
-    if (priceRange.min) {
-      params.set("minPrice", priceRange.min)
-    }
-
-    if (priceRange.max) {
-      params.set("maxPrice", priceRange.max)
-    }
-
-    if (isGift) {
-      params.set("isGift", "true")
-    }
-
-    router.push(`/products?${params.toString()}`)
+    setPage(1)
+    setFilters(body)
   }
 
   const resetFilters = () => {
@@ -96,8 +43,22 @@ export function ProductFilters() {
     setSelectedColors([])
     setPriceRange({ min: "", max: "" })
     setIsGift(false)
-    router.push("/products")
+    setPage(1)
+    setFilters({})
   }
+
+  const fetchCategory = async () => {
+    try {
+      const response = await apiClient("GET", `/api/subCategory/all`)
+      if (response.ok) setCategories(response.data)
+    } catch (error: any) {
+      console.error(error.message)
+    }
+  }
+
+  useEffect(() => {
+    fetchCategory()
+  }, [])
 
   return (
     <div className="space-y-6">
@@ -108,134 +69,79 @@ export function ProductFilters() {
             <AccordionTrigger>Categories</AccordionTrigger>
             <AccordionContent>
               <div className="space-y-2">
-                {categories?.map((item) => (
+                {categories?.map((item:any) => (
                   <div key={item._id} className="flex items-center space-x-2">
                     <Checkbox
-                      id={`category-${item._id}`}
                       checked={selectedCategories.includes(item._id)}
                       onCheckedChange={() => handleCategoryChange(item._id)}
                     />
-                    <Label htmlFor={`category-${item._id}`}>{item.name}</Label>
+                    <Label>{item.name}</Label>
                   </div>
                 ))}
               </div>
             </AccordionContent>
           </AccordionItem>
+
           <AccordionItem value="price">
             <AccordionTrigger>Price Range</AccordionTrigger>
             <AccordionContent>
-              <div className="space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="space-y-1">
-                    <Label htmlFor="min-price">Min Price</Label>
-                    <input
-                      id="min-price"
-                      type="number"
-                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                      placeholder="Min"
-                      value={priceRange.min}
-                      onChange={(e) => setPriceRange({ ...priceRange, min: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="max-price">Max Price</Label>
-                    <input
-                      id="max-price"
-                      type="number"
-                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                      placeholder="Max"
-                      value={priceRange.max}
-                      onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value })}
-                    />
-                  </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <Label htmlFor="min-price">Min</Label>
+                  <input
+                    type="number"
+                    placeholder="e.g. 500"
+                    value={priceRange.min}
+                    onChange={(e) => setPriceRange({ ...priceRange, min: e.target.value })}
+                    className="w-full rounded-md border px-3 py-2 text-sm"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="max-price">Max</Label>
+                  <input
+                    type="number"
+                    value={priceRange.max}
+                    placeholder="e.g. 5000"
+                    onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value })}
+                    className="w-full rounded-md border px-3 py-2 text-sm"
+                  />
                 </div>
               </div>
             </AccordionContent>
           </AccordionItem>
+
           <AccordionItem value="colors">
             <AccordionTrigger>Colors</AccordionTrigger>
             <AccordionContent>
               <div className="space-y-2">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="color-red"
-                    checked={selectedColors.includes("red")}
-                    onCheckedChange={() => handleColorChange("red")}
-                  />
-                  <Label htmlFor="color-red" className="flex items-center">
-                    <div className="h-4 w-4 rounded-full bg-red-500 mr-2" />
-                    Red
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="color-blue"
-                    checked={selectedColors.includes("blue")}
-                    onCheckedChange={() => handleColorChange("blue")}
-                  />
-                  <Label htmlFor="color-blue" className="flex items-center">
-                    <div className="h-4 w-4 rounded-full bg-blue-500 mr-2" />
-                    Blue
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="color-green"
-                    checked={selectedColors.includes("green")}
-                    onCheckedChange={() => handleColorChange("green")}
-                  />
-                  <Label htmlFor="color-green" className="flex items-center">
-                    <div className="h-4 w-4 rounded-full bg-green-500 mr-2" />
-                    Green
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="color-black"
-                    checked={selectedColors.includes("black")}
-                    onCheckedChange={() => handleColorChange("black")}
-                  />
-                  <Label htmlFor="color-black" className="flex items-center">
-                    <div className="h-4 w-4 rounded-full bg-black mr-2" />
-                    Black
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="color-white"
-                    checked={selectedColors.includes("white")}
-                    onCheckedChange={() => handleColorChange("white")}
-                  />
-                  <Label htmlFor="color-white" className="flex items-center">
-                    <div className="h-4 w-4 rounded-full bg-white border mr-2" />
-                    White
-                  </Label>
-                </div>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="gift">
-            <AccordionTrigger>Gift Options</AccordionTrigger>
-            <AccordionContent>
-              <div className="space-y-2">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="is-gift"
-                    checked={isGift}
-                    onCheckedChange={(checked) => setIsGift(checked as boolean)}
-                  />
-                  <Label htmlFor="is-gift">Gift Wrapped</Label>
-                </div>
+                {["red", "blue", "green", "black", "white"].map((color) => (
+                  <div key={color} className="flex items-center space-x-2">
+                    <Checkbox
+                      checked={selectedColors.includes(color)}
+                      onCheckedChange={() => handleColorChange(color)}
+                    />
+                    <Label className="capitalize">{color}</Label>
+                  </div>
+                ))}
               </div>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
+
+        <div className="space-y-2 pt-4">
+      <div className="flex items-center space-x-2">
+        <Checkbox
+          checked={isGift}
+          onCheckedChange={() => setIsGift(!isGift)}
+        />
+        <Label>Gift Items</Label>
       </div>
-      <div className="flex flex-col gap-2">
-        <Button onClick={applyFilters}>Apply Filters</Button>
-        <Button variant="outline" onClick={resetFilters}>
-          Reset Filters
-        </Button>
+    </div>
+      </div>
+
+      <div className="flex gap-2">
+        <Button onClick={applyFilters} className="w-full">Apply Filters</Button>
+        <Button onClick={resetFilters} variant="outline" className="w-full">Reset</Button>
       </div>
     </div>
   )
