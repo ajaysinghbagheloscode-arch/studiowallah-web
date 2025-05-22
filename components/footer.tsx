@@ -41,11 +41,11 @@ export default function Footer() {
                   Categories
                 </Link>
               </li>
-              <li>
+              {/* <li>
                 <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
                   Occasions
                 </Link>
-              </li>
+              </li> */}
               <li>
                 <Link href="#search" className="text-sm text-muted-foreground hover:text-foreground">
                 Search Products
@@ -81,7 +81,7 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-medium">Information</h3>
             <ul className="mt-3 space-y-2">
-              <li>
+              {/* <li>
                 <Link href="/about" className="text-sm text-muted-foreground hover:text-foreground">
                   About Us
                 </Link>
@@ -95,14 +95,14 @@ export default function Footer() {
                 <Link href="/shipping" className="text-sm text-muted-foreground hover:text-foreground">
                   Shipping & Returns
                 </Link>
-              </li>
+              </li> */}
               <li>
-                <Link href="/privacy" className="text-sm text-muted-foreground hover:text-foreground">
+                <Link href="/privacy-policy" className="text-sm text-muted-foreground hover:text-foreground">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="text-sm text-muted-foreground hover:text-foreground">
+                <Link href="/privacy-policy" className="text-sm text-muted-foreground hover:text-foreground">
                   Terms & Conditions
                 </Link>
               </li>
@@ -114,7 +114,7 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} GiftGinnie. All rights reserved.
           </p>
           <div className="mt-4 md:mt-0 flex items-center space-x-4">
-            <Link href="/privacy" className="text-xs text-muted-foreground hover:text-foreground">
+            <Link href="/privacy-policy" className="text-xs text-muted-foreground hover:text-foreground">
               Privacy Policy
             </Link>
             <Link href="/terms" className="text-xs text-muted-foreground hover:text-foreground">
