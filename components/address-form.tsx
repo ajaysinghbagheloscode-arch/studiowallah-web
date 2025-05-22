@@ -56,7 +56,6 @@ export function AddressForm({ defaultValues, onSubmit, onCancel, isEditing = fal
   const handleSubmit = async (values: AddressFormValues) => {
     setIsLoading(true)
     try {
-      // Simulate API call
       const body = {fullName:values.fullName,addressLine1:values.addressLine1,addressLine2:values.addressLine2,city:values.city,state:values.state,
         zipCode:values.zipCode,country:values.country,phone:values.phone,isDefault:values.isDefault,
       }
