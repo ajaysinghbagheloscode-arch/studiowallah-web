@@ -17,7 +17,7 @@ export default function ProductGrid({ products, subCategory }: { products: any[]
   return (
     <div>
       {/* Subcategory Header */}
-      <div className="mb-10">
+      {/* <div className="mb-10">
         <h1 className="text-3xl font-bold mb-2">{subCategory.name}</h1>
         <p className="text-gray-600 mb-4">{subCategory.description}</p>
         {subCategory.image && (
@@ -27,7 +27,7 @@ export default function ProductGrid({ products, subCategory }: { products: any[]
             className="w-full max-w-xl rounded-lg shadow-md"
           />
         )}
-      </div>
+      </div> */}
       {/* Products Section */}
       <h2 className="text-2xl font-semibold mb-4">Products</h2>
       {products.length === 0 ? (
