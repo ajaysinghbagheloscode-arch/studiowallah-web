@@ -9,7 +9,7 @@ async function getSubCategory(id: string) {
 }
 
 export default async function SubCategoryPage({ params }: { params: { id: string } }) {
-  const response = await getSubCategory(params.id);
+  const response = await getSubCategory(params?.id);
 
   if (!response || !response.data) {
     notFound();

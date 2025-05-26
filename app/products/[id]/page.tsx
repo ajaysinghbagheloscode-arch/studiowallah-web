@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, Star } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ProductGallery } from "@/components/product-gallery"
@@ -17,12 +16,32 @@ import { ProductCard } from "@/components/product-card"
 
 import { useParams } from "next/navigation"
 import { apiClient } from "@/utils/FetchNodeServices"
+type ProductVariant = {
+  _id: string
+  title: string
+  price: number
+  stock: number
+  description?: string
+  descriptionsecond?: string
+  images?: string[]
+}
+
+type Product = {
+  id: string
+  title: string
+  description?: string
+  images?: string[]
+  variants: ProductVariant[]
+  reviews: any[] 
+}
+
+
 
 export default function ProductPageClient() {
   const { id } = useParams()
-  const [product, setProduct] = useState(null)
-  const [relatedProducts, setRelatedProducts] = useState([])
-  const [selectedVariant, setSelectedVariant] = useState(null)
+  const [product, setProduct] = useState<Product | null>(null)
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([])
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null)
 
   const fetchSpecificProductByProductid = async () => {
     try {
@@ -70,9 +89,13 @@ export default function ProductPageClient() {
       </Link>
 
       <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
-        <ProductGallery images={selectedVariant.images?.length ? selectedVariant.images : product.images} />
+        <ProductGallery images={
+          selectedVariant?.images?.length
+            ? selectedVariant.images
+            : product?.images ?? []
+        } />
         <div className="space-y-6">
-          <h1 className="text-3xl font-bold">{product.title}</h1>
+          <h1 className="text-3xl font-bold">{product?.variants?.[0]?.title?product?.variants?.[0]?.title+",":""}{product.title}</h1>
           <div className="flex items-center gap-4 mt-2">
             <div className="flex items-center">
               {Array(5).fill(0).map((_, i) => (
@@ -108,10 +131,10 @@ export default function ProductPageClient() {
           <div className="space-y-2">
             <h3 className="font-medium">Product Details</h3>
             <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
-              <li>High-quality materials</li>
-              <li>Thoughtfully designed</li>
-              <li>Perfect for gifting</li>
-              <li>Satisfaction guaranteed</li>
+
+              {product?.variants?.[0]?.descriptionsecond?.split(',')?.map((item: any, index: any) => (
+                <li key={index}>{item}</li>
+              ))}
             </ul>
           </div>
         </div>
