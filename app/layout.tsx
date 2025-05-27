@@ -15,7 +15,7 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata = {
   title: "GiftGinnie - Find the Perfect Gift",
   description: "Discover unique and thoughtful gifts for every occasion",
-    generator: 'v0.dev'
+  generator: 'v0.dev'
 }
 
 export default function RootLayout({
@@ -41,6 +41,37 @@ export default function RootLayout({
             </CartProvider>
           </AuthProvider>
         </ThemeProvider>
+        <style>
+          {`
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+    `}
+        </style>
+        <a
+          href="https://wa.me/918000932933"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            position: "fixed",
+            bottom: "20px",
+            right: "20px",
+            zIndex: 1000,
+          }}
+        >
+          <img
+            src="https://img.icons8.com/color/96/whatsapp--v1.png"
+            alt="Chat on WhatsApp"
+            width="60"
+            height="60"
+            style={{
+              borderRadius: "50%",
+              animation: "blink 1.5s infinite",
+              WebkitAnimation: "blink 1.5s infinite",
+            }}
+          />
+        </a>
       </body>
     </html>
   )
