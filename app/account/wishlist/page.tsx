@@ -55,6 +55,8 @@ export default function AccountWishlistPage() {
     }
   }
 
+
+  
   return (
     <div className="container px-4 md:px-6 py-6">
       <div className="flex flex-col md:flex-row gap-8">
