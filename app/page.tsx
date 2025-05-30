@@ -68,9 +68,10 @@ export default function Home() {
       {/* Search Section */}
       <section className="container px-4 md:px-6 py-6">
         <div id="search" className="mx-auto max-w-3xl space-y-4 text-center">
-          <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">Find the Perfect Gift</h2>
+          <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">Find the Perfect SmartBoards</h2>
           <p className="text-gray-500 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed dark:text-gray-400">
-            Discover unique and thoughtful gifts for every occasion
+            Discover a wide range of smart boards for every need. Whether it's for work, education, or creativity, we have
+            the perfect board for you.
           </p>
           <div className="flex w-full items-center space-x-2 mx-auto">
             <form action="/search" className="flex w-full items-center space-x-2">
@@ -220,9 +221,10 @@ export default function Home() {
       {/* CTA Section */}
       <section className="container px-4 md:px-6 py-12 bg-primary text-primary-foreground rounded-lg">
         <div className="text-center space-y-4">
-          <h2 className="text-3xl font-bold tracking-tight">Ready to Find the Perfect Gift?</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Ready to Find the Perfect SmartBoard?</h2>
           <p className="mx-auto max-w-[700px] text-primary-foreground/80">
-            Join thousands of happy customers who have found the perfect gifts for their loved ones.
+            Explore our wide range of smart boards designed for creativity, productivity, and fun. Whether you're an artist,
+            a teacher, or just looking for a new way to express yourself, we have the perfect board for you.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-2 pt-4">
             <Button asChild size="lg" variant="secondary">
