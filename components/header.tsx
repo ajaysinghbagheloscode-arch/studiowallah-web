@@ -115,7 +115,7 @@ export default function Header() {
                 className="flex items-center"
                 onClick={() => document.body.classList.remove("overflow-hidden")}
               >
-                <span className="text-xl font-bold">GiftGinnie</span>
+                <span className="text-xl font-bold">StudioWallah</span>
               </Link>
             </div>
             <div className="mt-6 px-1">
@@ -204,7 +204,7 @@ export default function Header() {
         <Link href="/" className="ml-4 md:ml-0 flex items-center">
           <span className="text-xl font-bold">
             <Image
-              src="/GiftGinnielogo.svg"
+              src="/swlogo.svg"
               width={50}
               height={50}
               alt="logo"

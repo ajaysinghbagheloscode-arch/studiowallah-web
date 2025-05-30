@@ -13,9 +13,8 @@ import { WishlistProvider } from "@/hooks/use-wishlist"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata = {
-  title: "GiftGinnie - Find the Perfect Gift",
-  description: "Discover unique and thoughtful gifts for every occasion",
-  generator: 'v0.dev'
+  title: "StudioWallah - Find the Perfect Smart Boards",
+  description: "Find the perfect smart boards for your needs. Explore our collection of high-quality smart boards designed for creativity and productivity.",
 }
 
 export default function RootLayout({
