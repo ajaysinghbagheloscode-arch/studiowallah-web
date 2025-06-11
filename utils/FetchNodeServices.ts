@@ -1,6 +1,5 @@
 import axios from "axios";
 
-
 function createAxiosClient() {
   return async function (method:string, endpoint:string, body?:any, isFormData = false) {
     const url = process.env.NODE_ENV === "production"
