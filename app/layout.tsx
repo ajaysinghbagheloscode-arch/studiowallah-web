@@ -49,7 +49,7 @@ export default function RootLayout({
     `}
         </style>
         <a
-          href="https://wa.me/918000932933"
+          href="https://wa.me/9871045001"
           target="_blank"
           rel="noopener noreferrer"
           style={{

@@ -131,13 +131,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Gift For You Section */}
       <section className="container px-4 md:px-6 py-6">
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            {/* <h2 className="text-2xl font-bold tracking-tight">Featured Gifts</h2> */}
-            <h2 className="text-2xl font-bold tracking-tight">Gift For You</h2>
-
+            <h2 className="text-2xl font-bold tracking-tight">Featured Products</h2>
             <Link href="/products" className="flex items-center text-sm font-medium text-primary">
               View all products
               <ArrowRight className="ml-1 h-4 w-4" />
@@ -159,9 +156,9 @@ export default function Home() {
       <section className="container px-4 md:px-6 py-6 bg-muted rounded-lg">
         <div className="grid gap-6 lg:grid-cols-2 items-center">
           <div className="space-y-4">
-            <h2 className="text-3xl font-bold tracking-tight">Gifts for Every Occasion</h2>
+            <h2 className="text-3xl font-bold tracking-tight">SmartBoards for Every moment</h2>
             <p className="text-gray-500 dark:text-gray-400">
-              Whether it's a birthday, anniversary, or just because, we have the perfect gift for your loved ones.
+            Elevate presentations, enhance learning, and transform any space with our cutting-edge interactive smart boards.
             </p>
             <div className="flex flex-col sm:flex-row gap-2">
               <Button asChild>
@@ -190,7 +187,7 @@ export default function Home() {
       <section className="container px-4 md:px-6 py-6">
         <h2 className="text-2xl font-bold tracking-tight text-center mb-8">What Our Customers Say</h2>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => (
+          {["ravi", "reshma singh", "raju gupta"].map((i) => (
             <div key={i} className="border rounded-lg p-6 space-y-4">
               <div className="flex items-center gap-1">
                 {Array(5)
@@ -203,13 +200,12 @@ export default function Home() {
                   ))}
               </div>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                "I found the perfect gift for my friend's birthday. The quality was excellent and the delivery was
-                prompt. Will definitely shop here again!"
+              I found the perfect smart board for my colleague's new classroom. The interactive features were excellent and the delivery was prompt. Will definitely shop here again for our school's tech needs!
               </p>
               <div className="flex items-center gap-2">
                 <div className="h-10 w-10 rounded-full bg-muted" />
                 <div>
-                  <p className="text-sm font-medium">Customer {i}</p>
+                  <p className="text-sm font-medium">{i}</p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">Verified Buyer</p>
                 </div>
               </div>
