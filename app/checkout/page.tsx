@@ -40,16 +40,7 @@ export default function CheckoutPage() {
               title: item.title,
               description: item.description,
               images: item.productImages,
-              variants: [
-                {
-                  _id: item.variantId,
-                  color: item.variantColor,
-                  description: item.variantDescription,
-                  price: item.variantPrice,
-                  stock: item.variantStock,
-                  images: item.variantImages,
-                }
-              ]
+              price: item.price, // assume price is present
             },
             quantity: item.quantity,
             isGift: item.isGift
@@ -67,7 +58,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     const calcSubtotal = () => {
       const sum = cartItems.reduce((acc, item) => {
-        const price = item.product.variants[0]?.price || 0
+        const price = item.product.price || 0
         return acc + price * item.quantity
       }, 0)
       setSubtotal(sum)
@@ -281,12 +272,11 @@ export default function CheckoutPage() {
             <h2 className="text-lg font-medium">Order Summary</h2>
             <div className="space-y-4">
               {cartItems.map((item) => (
-                <div key={`${item.product._id}-${item.product.variants[0]._id}`} className="flex justify-between">
+                <div key={`${item.product._id}`} className="flex justify-between">
                   <div className="flex items-center gap-2">
                     <div className="w-10 h-10 bg-muted rounded-md overflow-hidden">
                       <img
                         src={
-                          item.product.variants[0]?.images?.[0] ||
                           item.product.images?.[0] ||
                           "/placeholder.svg?height=100&width=100"
                         }
@@ -297,7 +287,7 @@ export default function CheckoutPage() {
                     <span className="text-sm">{item.product.title} x {item.quantity}</span>
                   </div>
                   <span className="font-medium">
-                    ₹{(item.product.variants[0]?.price * item.quantity).toFixed(2)}
+                    ₹{(item.product.price * item.quantity).toFixed(2)}
                   </span>
                 </div>
               ))}

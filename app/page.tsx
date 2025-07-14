@@ -38,15 +38,8 @@ export default function Home() {
       try {
         const response = await apiClient("GET", `/api/product`);
         if (response.ok) {
-          const giftProducts = response.data.filter((product: any) =>
-            product.variants?.some((variant: any) => variant.isGift === true)
-          );
-          setGiftForYou(giftProducts.slice(0, 4));
-    
-          const withoutGiftProducts = response.data.filter((product: any) =>
-            product.variants?.every((variant: any) => variant.isGift !== true)
-          );
-          setProducts(withoutGiftProducts.slice(0, 8));
+          setGiftForYou(response.data.slice(0, 4));
+          setProducts(response.data.slice(0, 8));
         } else {
           alert(response.message);
         }

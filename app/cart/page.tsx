@@ -53,20 +53,11 @@ export default function CartPage() {
               _id: item.productId,
               title: item.title,
               description: item.description,
-              images: item.productImages,
-              variants: [
-                {
-                  _id: item.variantId,
-                  color: item.variantColor,
-                  description: item.variantDescription,
-                  price: item.variantPrice,
-                  stock: item.variantStock,
-                  images: item.variantImages,
-                }
-              ]
+              images: item.images, // use correct field from API
+              price: item.price ?? 0, // fallback to 0 if not present
             },
             quantity: item.quantity,
-            isGift: item.isGift
+            // isGift: item.isGift // remove if not present
           }))
           setCartItems(formattedItems)
         }
@@ -82,7 +73,7 @@ export default function CartPage() {
   useEffect(() => {
     const calcSubtotal = () => {
       const sum = cartItems.reduce((acc, item) => {
-        const price = item.product.variants[0]?.price || 0
+        const price = item.product.price || 0
         return acc + price * item.quantity
       }, 0)
       setSubtotal(sum)
@@ -93,21 +84,21 @@ export default function CartPage() {
     calcSubtotal()
   }, [cartItems])
 
-  const handleQuantityChange = (productId: string, variantId: string, quantity: number) => {
-    updateQuantity(productId, variantId, quantity)
+  const handleQuantityChange = (productId: string, quantity: number) => {
+    updateQuantity(productId, quantity)
     setCartItems((prev) =>
       prev.map((item) =>
-        item.product._id === productId && item.product.variants[0]._id === variantId
+        item.product._id === productId
           ? { ...item, quantity }
           : item
       )
     )
   }
 
-  const handleRemoveItem = (productId: string, variantId: string) => {
-    removeFromCart(productId, variantId)
+  const handleRemoveItem = (productId: string) => {
+    removeFromCart(productId)
     setCartItems((prev) =>
-      prev.filter((item) => !(item.product._id === productId && item.product.variants[0]._id === variantId))
+      prev.filter((item) => item.product._id !== productId)
     )
     toast({
       title: "Item removed",
@@ -221,11 +212,10 @@ export default function CartPage() {
         <div className="lg:col-span-2">
           <div className="space-y-4">
             {cartItems.map((item, index) => (
-              <div key={`${item.product._id}-${item.product.variants[0]._id}-${index}`} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
+              <div key={`${item.product._id}-${index}`} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
                 <div className="w-full sm:w-24 h-24 bg-muted rounded-md overflow-hidden">
                   <img
                     src={
-                      item.product.variants[0]?.images?.[0] ||
                       item.product.images?.[0] ||
                       "/placeholder.svg?height=100&width=100"
                     }
@@ -235,14 +225,13 @@ export default function CartPage() {
                 </div>
                 <div className="flex-1 space-y-1">
                   <h3 className="font-medium">{item.product.title}</h3>
-                  <p className="text-sm text-muted-foreground">{item.product.variants[0]?.color}</p>
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center space-x-2">
                       <Button
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => handleQuantityChange(item.product._id, item.product.variants[0]._id, item.quantity - 1)}
+                        onClick={() => handleQuantityChange(item.product._id, item.quantity - 1)}
                         disabled={item.quantity <= 1}
                       >
                         -
@@ -252,27 +241,22 @@ export default function CartPage() {
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => handleQuantityChange(item.product._id, item.product.variants[0]._id, item.quantity + 1)}
-                      // Add disabled={item.quantity >= item.product.variants[0]?.stock} for stock check
+                        onClick={() => handleQuantityChange(item.product._id, item.quantity + 1)}
                       >
                         +
                       </Button>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <span className="font-medium">
-                        ₹{(item.product.variants[0]?.price * item.quantity).toFixed(2)}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground"
-                        onClick={() => handleRemoveItem(item.product._id, item.product.variants[0]._id)}
-                      >
-                        <Trash className="h-4 w-4" />
-                        <span className="sr-only">Remove</span>
-                      </Button>
-                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground"
+                      onClick={() => handleRemoveItem(item.product._id)}
+                    >
+                      <Trash className="h-4 w-4" />
+                      <span className="sr-only">Remove</span>
+                    </Button>
                   </div>
+                  <span className="font-medium">₹{item.product.price?.toFixed(2)}</span>
                 </div>
               </div>
             ))}

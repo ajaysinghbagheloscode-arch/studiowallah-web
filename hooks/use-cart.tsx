@@ -6,13 +6,13 @@ import { apiClient } from "@/utils/FetchNodeServices"
 import { useRouter } from "next/navigation"
 
 interface CartContextType {
-  cartItems: CartItem[]
-  addToCart: (product: Product,selectedVarientId:string,quantity?: number) => void
-  removeFromCart: (productId: string, variantId: string) => void
-  updateQuantity: (productId: string,variantId:string, quantity: number) => void
-  clearCart: () => void
-  totalItems: number
-  subtotal: any
+  cartItems: CartItem[];
+  addToCart: (product: Product, quantity?: number) => void;
+  removeFromCart: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
+  clearCart: () => void;
+  totalItems: number;
+  subtotal: any;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
@@ -33,7 +33,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("cart", JSON.stringify(cartItems))
   }, [cartItems])
 
-  const addToCart = async (product: Product,selectedVarientId:string, quantity = 1) => {
+  const addToCart = async (product: Product, quantity = 1) => {
     const userData = localStorage.getItem("userData")
     const parsedUser = JSON.parse(userData || "{}")
 
@@ -46,7 +46,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (parsedUser?.isVerified) {
         const body = {
           productId: product._id,
-          variantId: selectedVarientId,
           quantity,
         }
         const res = await apiClient("POST", "/api/cart", body)
@@ -57,17 +56,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const updateQuantity = async (productId: string,variantId:string, quantity: number) => {
-
+  const updateQuantity = async (productId: string, quantity: number) => {
     try {
       const userData = localStorage.getItem("userData")
       const parsedUser = JSON.parse(userData || "{}")
 
       if (parsedUser?.isVerified) {
-        if (productId && variantId && quantity) {
+        if (productId && quantity) {
           const body = {
             productId,
-            variantId,
             quantity,
           }
           const re=await apiClient("PUT", "/api/cart", body)
@@ -82,17 +79,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const removeFromCart = async (productId: string, variantId: string) => {
-    // setCartItems((prevItems) =>
-    //   prevItems.filter((item) => item.product._id !== productId)
-    // )
-
+  const removeFromCart = async (productId: string) => {
     try {
       const userData = localStorage.getItem("userData")
       const parsedUser = JSON.parse(userData || "{}")
 
       if (parsedUser?.isVerified) {
-        const res =await apiClient("DELETE", "/api/cart", { productId, variantId })
+        const res =await apiClient("DELETE", "/api/cart", { productId })
         if(res.ok)
         {
           window.location.reload()
@@ -124,7 +117,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const subtotal = () => {
     return cartItems.reduce((total, item) => {
-      const price = item.product.variants[0]?.price || 0
+      const price = item.product.price || 0
       return total + price * item.quantity
     }, 0)
   }
