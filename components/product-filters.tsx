@@ -110,7 +110,7 @@ export function ProductFilters({ setFilters, setPage }: any) {
             </AccordionContent>
           </AccordionItem>
 
-          <AccordionItem value="colors">
+          {/* <AccordionItem value="colors">
             <AccordionTrigger>Colors</AccordionTrigger>
             <AccordionContent>
               <div className="space-y-2">
@@ -125,7 +125,7 @@ export function ProductFilters({ setFilters, setPage }: any) {
                 ))}
               </div>
             </AccordionContent>
-          </AccordionItem>
+          </AccordionItem> */}
         </Accordion>
 
         <div className="space-y-2 pt-4">

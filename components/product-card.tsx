@@ -8,8 +8,22 @@ import { Button } from "@/components/ui/button"
 import { useCart } from "@/hooks/use-cart"
 import { useWishlist } from "@/hooks/use-wishlist"
 import { useToast } from "@/hooks/use-toast"
-import type { Product } from "@/types"
 import { useRouter } from "next/navigation"
+
+interface Product {
+  _id: string
+  title: string
+  description: string
+  images: string[]
+  category: {
+    _id: string
+    name: string
+  }
+  stock: number
+  reviews: string[]
+  createdAt: string
+  updatedAt: string
+}
 
 interface ProductCardProps {
   product: Product
@@ -19,13 +33,12 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart()
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist()
   const { toast } = useToast()
-  const [inWishlist, setInWishlist] = useState(isInWishlist(product.id))
-  const router = useRouter();
-
+  const [inWishlist, setInWishlist] = useState(isInWishlist(product._id))
+  const router = useRouter()
 
   const toggleWishlist = () => {
     if (inWishlist) {
-      removeFromWishlist(product.id)
+      removeFromWishlist(product._id)
       setInWishlist(false)
       toast({
         title: "Removed from wishlist",
@@ -49,9 +62,6 @@ export function ProductCard({ product }: ProductCardProps) {
           alt={product.title}
           className="object-cover w-full h-full transition-transform group-hover:scale-105"
         />
-        {product.variants.some((variant) => variant.isGift) && (
-          <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded">Gift</div>
-        )}
       </Link>
       <Button
         variant="ghost"
@@ -63,7 +73,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <span className="sr-only">Add to wishlist</span>
       </Button>
       <div className="flex flex-col space-y-1.5 p-4">
-        <Link href={`/products/${product.id}`}>
+        <Link href={`/products/${product._id}`}>
           <h3 className="font-semibold">{product.title}</h3>
         </Link>
         <div className="flex items-center gap-1">
@@ -77,11 +87,12 @@ export function ProductCard({ product }: ProductCardProps) {
             ))}
           <span className="text-xs text-muted-foreground ml-1">(24)</span>
         </div>
-        <div className="flex items-center justify-between">
-          <p className="font-medium">₹{product.variants[0]?.price.toFixed(2)}</p>
-        </div>
-        <Button size="sm" className="mt-2" onClick={()=>router.push(`/products/${product._id}`)}>
-              Browse Product
+        <Button 
+          size="sm" 
+          className="mt-2" 
+          onClick={() => router.push(`/products/${product._id}`)}
+        >
+          Browse Product
         </Button>
       </div>
     </div>

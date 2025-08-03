@@ -22,7 +22,7 @@ export default function WishlistPage() {
   }
 
   const handleAddToCart = (productId: string) => {
-    const product = wishlistItems.find((item) => item.id === productId)
+    const product = wishlistItems.find((item) => item._id === productId)
     if (product) {
       addToCart(product)
       toast({
@@ -52,7 +52,7 @@ export default function WishlistPage() {
       <h1 className="text-3xl font-bold">My Wishlist</h1>
       <div className="mt-8 grid gap-6">
         {wishlistItems.map((item) => (
-          <div key={item.id} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
+          <div key={item._id} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4">
             <div className="w-full sm:w-24 h-24 bg-muted rounded-md overflow-hidden">
               <img
                 src={item.images[0] || "/placeholder.svg?height=100&width=100"}
@@ -62,11 +62,11 @@ export default function WishlistPage() {
             </div>
             <div className="flex-1 space-y-1">
               <h3 className="font-medium">{item.title}</h3>
-              <p className="text-sm text-muted-foreground">{item.variants[0]?.color}</p>
+              {item.color && <p className="text-sm text-muted-foreground">{item.color}</p>}
               <div className="flex items-center justify-between mt-2">
-                <span className="font-medium">${item.variants[0]?.price.toFixed(2)}</span>
+                <span className="font-medium">₹{item.price?.toFixed(2)}</span>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" className="h-8" onClick={() => handleAddToCart(item.id)}>
+                  <Button variant="outline" size="sm" className="h-8" onClick={() => handleAddToCart(item._id)}>
                     <ShoppingCart className="h-4 w-4 mr-2" />
                     Add to Cart
                   </Button>
@@ -74,7 +74,7 @@ export default function WishlistPage() {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-muted-foreground"
-                    onClick={() => handleRemoveItem(item.id)}
+                    onClick={() => handleRemoveItem(item._id)}
                   >
                     <Trash className="h-4 w-4" />
                     <span className="sr-only">Remove</span>

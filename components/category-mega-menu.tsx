@@ -43,7 +43,7 @@ export function CategoryMegaMenu() {
   const handleCategoryHover = async(id: string) => {
     setActiveCategory(id)
     try {
-      const response = await apiClient("GET", `/api/subCategory/${id}`)
+      const response = await apiClient("GET", `/api/category/${id}`)
       if(response.ok)
       {
         setSubCategories(response.data)
@@ -96,14 +96,14 @@ export function CategoryMegaMenu() {
         <div className="absolute left-0 right-0 z-50 bg-background border-b shadow-lg" onMouseLeave={handleMouseLeave}>
           <div className="container py-6">
             <div className="grid grid-cols-4 gap-6">
-              {subCategories.map((subCategory) => (
+              {categories.map((categories) => (
                   <Link
-                    key={subCategory?.name}
-                    href={`/subCategory/${subCategory?._id}`}
+                    key={categories?.name}
+                    href={`/categories/${categories?._id}`}
                     className="text-sm hover:text-primary hover:underline"
                     onClick={() => setActiveCategory(null)}
                   >
-                    {subCategory?.name}
+                    {categories?.name}
                   </Link>
                 ))}
             </div>

@@ -12,18 +12,8 @@ export interface Product {
   title: string
   description: string
   images: string[]
-  variants: Variant[]
   reviews: Review[]
-}
-
-export interface Variant {
-  id: string
-  description: string
-  price: number
-  color: string
-  images: string[]
-  stock: number
-  isGift: boolean
+  price: number;
 }
 
 export interface Review {

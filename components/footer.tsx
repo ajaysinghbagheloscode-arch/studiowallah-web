@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Facebook, Instagram, Twitter } from "lucide-react"
+import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react"
 
 export default function Footer() {
   return (
@@ -14,17 +14,21 @@ export default function Footer() {
               Find the perfect gift for every occasion. Discover unique and thoughtful gifts for your loved ones.
             </p>
             <div className="mt-4 flex space-x-3">
-              <Link href="#" className="text-muted-foreground hover:text-foreground">
+              <Link href="https://www.facebook.com/share/16LKfpcPgg/?mibextid=wwXIfr" className="text-muted-foreground hover:text-foreground">
                 <Facebook className="h-5 w-5" />
                 <span className="sr-only">Facebook</span>
               </Link>
-              <Link href="#" className="text-muted-foreground hover:text-foreground">
+              <Link href="https://m.youtube.com/@Studiowallahofficial" className="text-muted-foreground hover:text-foreground">
+                <Youtube className="h-5 w-5"/>
+                <span className="sr-only">youtube</span>
+              </Link>
+              <Link href="https://www.instagram.com/studiowallah?igsh=MWt6cXFibW9rM3pqeQ%3D%3D&utm_source=qr" className="text-muted-foreground hover:text-foreground">
                 <Instagram className="h-5 w-5" />
                 <span className="sr-only">Instagram</span>
               </Link>
-              <Link href="#" className="text-muted-foreground hover:text-foreground">
-                <Twitter className="h-5 w-5" />
-                <span className="sr-only">Twitter</span>
+              <Link href="https://www.linkedin.com/company/studiowallah/" className="text-muted-foreground hover:text-foreground">
+                <Linkedin className="h-5 w-5" />
+                <span className="sr-only">LinkedIn</span>
               </Link>
             </div>
           </div>

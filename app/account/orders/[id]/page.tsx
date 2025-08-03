@@ -279,29 +279,13 @@ export default function OrderDetailsPage({ }) {
                 {order?.products?.map((item: any) => (
                   <div key={item?._id} className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <img src={item?.variant?.images?.[0]} alt={item?.variant?._id} className="w-16 h-16 object-cover" />
+                      <img src={item.images?.[0] || "/placeholder.svg"} alt={item.title} className="w-16 h-16 object-cover" />
                       <div>
-                        <p className="text-sm font-medium">{item?.variant?.color}</p>
-                        <p className="text-sm text-muted-foreground">Variant: {item?.variant?._id?.slice(0, 10)
-                        }</p>
-                        <p className="text-sm text-muted-foreground">
-                          Description:{" "}
-                          {showFull ? item?.variant?.description : item?.variant?.description?.slice(0, 20)}
-                          {item?.variant?.description?.length > 20 && (
-                            <button
-                              onClick={() => setShowFull(!showFull)}
-                              className="text-blue-500 underline ml-1"
-                            >
-                              {showFull ? "less" : "...more"}
-                            </button>
-                          )}
-                        </p>
-
-                        <p className="text-sm text-muted-foreground mt-1">Color :&nbsp;{item?.variant?.color}</p>
+                        <p className="text-sm font-medium">{item.title}</p>
+                        <p className="text-sm text-muted-foreground">Description: {item.description}</p>
                       </div>
                     </div>
-
-                    <p className="text-sm">₹{item?.variant?.price}</p>
+                    <p className="text-sm">₹{item.price}</p>
                   </div>
                 ))}
               </div>

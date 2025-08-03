@@ -21,68 +21,6 @@ export default function HeroSection() {
 
    fetchBanner()
   },[])
-  // const slides = [
-  //   {
-  //     title: "Find the Perfect Gift",
-  //     description: "Discover unique and thoughtful gifts for every occasion",
-  //     image: "https://res.cloudinary.com/dpzwcegco/image/upload/v1744180313/nlcuanavirnwyx6zablq.jpg",
-  //     cta: "/products",
-  //     ctaText: "Shop Now",
-  //   },
-  //   {
-  //     title: "Personalized Gifts",
-  //     description: "Make it special with our customizable gift options",
-  //     image: "https://res.cloudinary.com/dpzwcegco/image/upload/v1744180292/hfqoiucqnrzcbdm2ykra.jpg",
-  //     cta: "/categories/personalized",
-  //     ctaText: "Explore",
-  //   },
-  //   {
-  //     title: "Gift Sets & Bundles",
-  //     description: "Curated collections for every taste and preference",
-  //     image: "https://res.cloudinary.com/dpzwcegco/image/upload/v1743749546/s0gvih4ty2zpwnvhkffa.jpg",
-  //     cta: "/categories/gift-sets",
-  //     ctaText: "View Collections",
-  //   },
-    
-  //   {
-  //     title: "Gift Sets & Bundles",
-  //     description: "Curated collections for every taste and preference",
-  //     image: "https://res.cloudinary.com/dpzwcegco/image/upload/v1743749004/qevsdvagxnew2co7o5gn.jpg",
-  //     cta: "/categories/gift-sets",
-  //     ctaText: "View Collections",
-  //   },
-    
-  //   {
-  //     title: "Gift Sets & Bundles",
-  //     description: "Curated collections for every taste and preference",
-  //     image: "https://res.cloudinary.com/dpzwcegco/image/upload/v1743748569/jvydnq3x4x0a3to8g18p.jpg",
-  //     cta: "/categories/gift-sets",
-  //     ctaText: "View Collections",
-  //   },
-    
-  //   {
-  //     title: "Gift Sets & Bundles",
-  //     description: "Curated collections for every taste and preference",
-  //     image: "https://res.cloudinary.com/dpzwcegco/image/upload/v1743495411/onxiuv9bdyilsdtkgdpn.jpg",
-  //     cta: "/categories/gift-sets",
-  //     ctaText: "View Collections",
-  //   },
-    
-  //   {
-  //     title: "Gift Sets & Bundles",
-  //     description: "Curated collections for every taste and preference",
-  //     image: "https://res.cloudinary.com/dpzwcegco/image/upload/v1743485158/nqribzzzzw76xumxqy2y.jpg",
-  //     cta: "/categories/gift-sets",
-  //     ctaText: "View Collections",
-  //   },
-  //   {
-  //     title: "Gift Sets & Bundles",
-  //     description: "Curated collections for every taste and preference",
-  //     image: "https://res.cloudinary.com/dpzwcegco/image/upload/v1742541945/wb5g0i6ryqfyt6wttksz.jpg",
-  //     cta: "/categories/gift-sets",
-  //     ctaText: "View Collections",
-  //   },
-  // ]
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -92,7 +30,7 @@ export default function HeroSection() {
   }, [slides.length])
 
   return (
-    <section className="relative w-full h-[500px] overflow-hidden">
+    <section className="relative w-full lg:h-[500px] h-[200px] overflow-hidden">
       {slides?.map((slide:any, index:number) => (
         <div
           key={index}

@@ -28,6 +28,7 @@ export default function ProductsPage() {
         limit: 6
       }
       const res = await apiClient("POST", `/api/product/filter`, body)
+      console.log("444",res)
       if (res.ok) {
         const data = res.data || []
         setTotalPages(res.totalPages || 1)
