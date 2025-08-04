@@ -69,7 +69,7 @@ export default function CategoryPage({ params }: { params: Promise<{ id: string 
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {/* <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {loading ? (
             <SubCategorySkeletons count={4} />
           ) : subCategories.length > 0 ? (
@@ -80,7 +80,7 @@ export default function CategoryPage({ params }: { params: Promise<{ id: string 
                   <h3 className="text-lg font-semibold">{sub.name}</h3>
                   <p className="text-sm text-muted-foreground">{sub.description}</p>
                   <p className="mt-2 text-sm font-medium">
-                    {sub.products.length} product{sub.products.length !== 1 && "s"}
+                    {sub?.products?.length} product{sub?.products?.length !== 1 && "s"}
                   </p>
                 </div>
               </div>
@@ -93,23 +93,23 @@ export default function CategoryPage({ params }: { params: Promise<{ id: string 
               </p>
             </div>
           )}
-        </div>
+        </div> */}
       </div>
     </div>
   )
 }
 
-function SubCategorySkeletons({ count }: { count: number }) {
-  return (
-    <>
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="space-y-2">
-          <Skeleton className="h-40 w-full rounded-lg" />
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="h-4 w-1/3" />
-        </div>
-      ))}
-    </>
-  )
-}
+// function SubCategorySkeletons({ count }: { count: number }) {
+//   return (
+//     <>
+//       {Array.from({ length: count }).map((_, i) => (
+//         <div key={i} className="space-y-2">
+//           <Skeleton className="h-40 w-full rounded-lg" />
+//           <Skeleton className="h-4 w-3/4" />
+//           <Skeleton className="h-4 w-1/2" />
+//           <Skeleton className="h-4 w-1/3" />
+//         </div>
+//       ))}
+//     </>
+//   )
+// }

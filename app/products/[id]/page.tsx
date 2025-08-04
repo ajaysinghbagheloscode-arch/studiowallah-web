@@ -43,6 +43,7 @@ export default function ProductPageClient() {
 
       if (res.ok) {
         setProduct(res.data)
+        console.log("tjsadoihsoihasodhasod", res.data)
       } else {
         console.error(res.message)
       }
@@ -96,6 +97,7 @@ export default function ProductPageClient() {
           <p className="text-muted-foreground">{product.description}</p>
           <p className="text-sm text-muted-foreground">In Stock: {product.stock}</p>
           <p className="text-sm text-muted-foreground">Category: {product.category.name}</p>
+          <p className="text-md font-bold">₹ - {product.price}</p>
 
           <Separator />
 
