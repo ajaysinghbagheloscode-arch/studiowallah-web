@@ -33,14 +33,15 @@ export default function CheckoutPage() {
     const fetchCartItems = async () => {
       try {
         const res = await apiClient("GET", "/api/cart")
+        console.log("5555555555555555555555555555555res", res.data)
         if (res.ok) {
           const formattedItems = res.data.map((item: any) => ({
             product: {
               _id: item.productId,
               title: item.title,
               description: item.description,
-              images: item.productImages,
-              price: item.price, // assume price is present
+              images: item.images,
+              price: item.price,
             },
             quantity: item.quantity,
             isGift: item.isGift
