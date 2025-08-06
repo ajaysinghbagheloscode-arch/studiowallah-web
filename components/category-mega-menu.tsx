@@ -1,32 +1,21 @@
 "use client"
-
-import { useState, useRef, useEffect } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
-import { ChevronDown } from "lucide-react"
 import { apiClient } from "@/utils/FetchNodeServices"
-
-interface SubCategory {
-  _id?: string
-  name: string
-  href: string
-}
 
 interface Category {
   _id?: string
   name: string
   href: string
-  subCategories: SubCategory[]
 }
 
 
 export function CategoryMegaMenu() {
-  const [activeCategory, setActiveCategory] = useState<string | null>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
   const [categories, setCategories] = useState<Category[]>([])
-  const [subCategories, setSubCategories] = useState<SubCategory[]>([])
   const fetchCategory = async () => {
     try {
       const response = await apiClient("GET", `/api/category`)
+      console.log("this is categoyr response", response)
       if(response.ok)
       {
         setCategories(response.data)
@@ -40,76 +29,25 @@ export function CategoryMegaMenu() {
   useEffect(function(){
     fetchCategory()
   },[])
-  const handleCategoryHover = async(id: string) => {
-    setActiveCategory(id)
-    try {
-      const response = await apiClient("GET", `/api/category/${id}`)
-      if(response.ok)
-      {
-        setSubCategories(response.data)
-      }else{
-        alert(response.message)
-      }
-    } catch (error: any) {
-      console.error(error.message);
-    }
-  }
 
-  const handleMouseLeave = () => {
-    setActiveCategory(null)
-  }
-
-  // Close menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setActiveCategory(null)
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-  }, [])
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="relative">
       <div className="container border-b">
         <div className="flex items-center justify-between overflow-x-auto scrollbar-hide">
           {categories.map((category) => (
-            <div
+            <Link
               key={category?.name}
+              href={`/categories/${category?._id}`}
               className="relative py-2 px-3"
-              onMouseEnter={() => category?._id && handleCategoryHover(category._id)}
             >
               <button className="flex items-center text-sm font-medium whitespace-nowrap">
                 {category?.name}
-                <ChevronDown className="ml-1 h-4 w-4" />
               </button>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
-
-      {activeCategory && (
-        <div className="absolute left-0 right-0 z-50 bg-background border-b shadow-lg" onMouseLeave={handleMouseLeave}>
-          <div className="container py-6">
-            <div className="grid grid-cols-4 gap-6">
-              {categories.map((categories) => (
-                  <Link
-                    key={categories?.name}
-                    href={`/categories/${categories?._id}`}
-                    className="text-sm hover:text-primary hover:underline"
-                    onClick={() => setActiveCategory(null)}
-                  >
-                    {categories?.name}
-                  </Link>
-                ))}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

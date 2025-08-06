@@ -68,7 +68,7 @@ export default function Home() {
           </p>
           <div className="flex w-full items-center space-x-2 mx-auto">
             <form action="/search" className="flex w-full items-center space-x-2">
-              <Input type="search" name="query" placeholder="Search for gifts..." className="flex-1" />
+              <Input type="search" name="query" placeholder="Search for tech..." className="flex-1" />
               <Button type="submit">
                 <Search className="h-4 w-4 mr-2" />
                 Search
@@ -105,7 +105,7 @@ export default function Home() {
       <section className="container px-4 md:px-6 py-6">
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            {/* <h2 className="text-2xl font-bold tracking-tight">Featured Gifts</h2> */}
+            {/* <h2 className="text-2xl font-bold tracking-tight">Featured tech</h2> */}
             <h2 className="text-2xl font-bold tracking-tight">Products</h2>
 
             <Link href="/products" className="flex items-center text-sm font-medium text-primary">
@@ -155,9 +155,9 @@ export default function Home() {
             </p>
             <div className="flex flex-col sm:flex-row gap-2">
               <Button asChild>
-                <Link href="/occasions/birthday">
+                <Link href="/occasions/Smart">
                   <Gift className="mr-2 h-4 w-4" />
-                  Birthday Gifts
+                  Smart tech
                 </Link>
               </Button>
               <Button asChild variant="outline">

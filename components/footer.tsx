@@ -11,7 +11,7 @@ export default function Footer() {
               <span className="text-xl font-bold">StudioWallah</span>
             </Link>
             <p className="mt-2 text-sm text-muted-foreground">
-              Find the perfect gift for every occasion. Discover unique and thoughtful gifts for your loved ones.
+              Find the perfect gift for every occasion. Discover unique and thoughtful tech for your loved ones.
             </p>
             <div className="mt-4 flex space-x-3">
               <Link href="https://www.facebook.com/share/16LKfpcPgg/?mibextid=wwXIfr" className="text-muted-foreground hover:text-foreground">
