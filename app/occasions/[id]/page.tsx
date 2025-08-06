@@ -10,25 +10,25 @@ import { getProducts } from "@/lib/api"
 export default async function OccasionPage({ params }: { params: { id: string } }) {
   // In a real app, you would fetch occasion data from an API
   const occasionMap = {
-    birthday: {
-      name: "Birthday Gifts",
-      description: "Find the perfect birthday gift for your loved ones",
+    Smart: {
+      name: "Smart tech",
+      description: "Find the perfect Smart gift for your loved ones",
     },
     anniversary: {
-      name: "Anniversary Gifts",
+      name: "Anniversary tech",
       description: "Celebrate special milestones with our anniversary gift collection",
     },
     wedding: {
-      name: "Wedding Gifts",
-      description: "Unique and thoughtful wedding gifts for the happy couple",
+      name: "Wedding tech",
+      description: "Unique and thoughtful wedding tech for the happy couple",
     },
     valentines: {
       name: "Valentine's Day",
       description: "Express your love with our Valentine's Day gift selection",
     },
     christmas: {
-      name: "Christmas Gifts",
-      description: "Spread holiday cheer with our festive Christmas gifts",
+      name: "Christmas tech",
+      description: "Spread holiday cheer with our festive Christmas tech",
     },
     "mothers-day": {
       name: "Mother's Day",
@@ -39,8 +39,8 @@ export default async function OccasionPage({ params }: { params: { id: string } 
       description: "Find the perfect gift to celebrate dad",
     },
     graduation: {
-      name: "Graduation Gifts",
-      description: "Celebrate academic achievements with our graduation gifts",
+      name: "Graduation tech",
+      description: "Celebrate academic achievements with our graduation tech",
     },
   }
 
@@ -81,7 +81,7 @@ export default async function OccasionPage({ params }: { params: { id: string } 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           <Suspense fallback={<ProductSkeletons count={8} />}>
             {products.length > 0 ? (
-              products.map((product) => <ProductCard key={product.id} product={product} />)
+              products.map((product) => <ProductCard key={product._id} product={product} />)
             ) : (
               <div className="col-span-full text-center py-12">
                 <h2 className="text-xl font-semibold">No products found</h2>

@@ -7,21 +7,21 @@ export default async function OccasionsPage() {
   // Mock occasions data
   const occasions = [
     {
-      id: "birthday",
-      name: "Birthday Gifts",
-      description: "Find the perfect birthday gift for your loved ones",
+      id: "Smart",
+      name: "Smart tech",
+      description: "Find the perfect Smart gift for your loved ones",
       image: "/placeholder.svg?height=400&width=400",
     },
     {
       id: "anniversary",
-      name: "Anniversary Gifts",
+      name: "Anniversary tech",
       description: "Celebrate special milestones with our anniversary gift collection",
       image: "/placeholder.svg?height=400&width=400",
     },
     {
       id: "wedding",
-      name: "Wedding Gifts",
-      description: "Unique and thoughtful wedding gifts for the happy couple",
+      name: "Wedding tech",
+      description: "Unique and thoughtful wedding tech for the happy couple",
       image: "/placeholder.svg?height=400&width=400",
     },
     {
@@ -32,8 +32,8 @@ export default async function OccasionsPage() {
     },
     {
       id: "christmas",
-      name: "Christmas Gifts",
-      description: "Spread holiday cheer with our festive Christmas gifts",
+      name: "Christmas tech",
+      description: "Spread holiday cheer with our festive Christmas tech",
       image: "/placeholder.svg?height=400&width=400",
     },
     {
@@ -50,8 +50,8 @@ export default async function OccasionsPage() {
     },
     {
       id: "graduation",
-      name: "Graduation Gifts",
-      description: "Celebrate academic achievements with our graduation gifts",
+      name: "Graduation tech",
+      description: "Celebrate academic achievements with our graduation tech",
       image: "/placeholder.svg?height=400&width=400",
     },
   ]
@@ -83,7 +83,7 @@ export default async function OccasionsPage() {
                   <p className="text-sm text-muted-foreground line-clamp-2">{occasion.description}</p>
                   <div className="flex items-center pt-2">
                     <span className="text-sm font-medium text-primary inline-flex items-center">
-                      Browse Gifts
+                      Browse tech
                       <ArrowRight className="ml-1 h-4 w-4" />
                     </span>
                   </div>

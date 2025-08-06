@@ -49,7 +49,7 @@ export default function ProductsPage() {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">All Products</h1>
-            <p className="text-muted-foreground">Browse our collection of unique and thoughtful gifts</p>
+            <p className="text-muted-foreground">Browse our collection of unique and thoughtful tech</p>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" className="md:hidden">
