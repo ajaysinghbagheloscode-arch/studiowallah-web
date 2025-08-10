@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, Star } from "lucide-react"
-
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ProductGallery } from "@/components/product-gallery"
@@ -12,9 +11,10 @@ import { ProductReviews } from "@/components/product-reviews"
 import { ProductAddToCart } from "@/components/product-add-to-cart"
 import { ProductAddToWishlist } from "@/components/product-add-to-wishlist"
 import { ProductCard } from "@/components/product-card"
-
 import { useParams } from "next/navigation"
 import { apiClient } from "@/utils/FetchNodeServices"
+import ReactMarkdown from "react-markdown"
+import remarkGfm from "remark-gfm"
 
 type Product = {
   _id: string
@@ -94,13 +94,19 @@ export default function ProductPageClient() {
             </div>
           </div>
 
-          <p className="text-muted-foreground">{product.description}</p>
           <p className="text-sm text-muted-foreground">In Stock: {product.stock}</p>
           <p className="text-sm text-muted-foreground">Category: {product.category.name}</p>
-          <p className="text-md font-bold">₹ - {product.price}</p>
+          <p className="text-md font-bold">₹ {product.price.toFixed(2)}</p>
 
           <Separator />
 
+          <div className="space-y-2">
+            <h3 className="font-medium">Product Details</h3>
+            <div className="bg-white text-black rounded-lg markdown-content text-muted-foreground">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} children={product?.description}>
+              </ReactMarkdown>
+            </div>
+          </div>
           <ProductQuantitySelector />
           <div className="flex flex-col sm:flex-row gap-2">
             <ProductAddToCart product={product} />
