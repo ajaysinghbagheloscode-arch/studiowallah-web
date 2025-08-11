@@ -10,7 +10,6 @@ import { apiClient } from "@/utils/FetchNodeServices"
 export function ProductFilters({ setFilters, setPage }: any) {
   const [priceRange, setPriceRange] = useState({ min: "", max: "" })
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
-  const [selectedColors, setSelectedColors] = useState<string[]>([])
   const [isGift, setIsGift] = useState<boolean>(false)
   const [categories, setCategories] = useState([])
 
@@ -20,16 +19,10 @@ export function ProductFilters({ setFilters, setPage }: any) {
     )
   }
 
-  const handleColorChange = (color: string) => {
-    setSelectedColors((prev) =>
-      prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color]
-    )
-  }
 
   const applyFilters = () => {
     const body: any = {}
-    if (selectedCategories.length) body.subCategory = selectedCategories
-    if (selectedColors.length) body.colors = selectedColors
+    if (selectedCategories.length) body.category = selectedCategories
     if (priceRange.min) body.minPrice = Number(priceRange.min)
     if (priceRange.max) body.maxPrice = Number(priceRange.max)
     if (isGift) body.isGift = true
@@ -40,7 +33,6 @@ export function ProductFilters({ setFilters, setPage }: any) {
 
   const resetFilters = () => {
     setSelectedCategories([])
-    setSelectedColors([])
     setPriceRange({ min: "", max: "" })
     setIsGift(false)
     setPage(1)
@@ -49,7 +41,7 @@ export function ProductFilters({ setFilters, setPage }: any) {
 
   const fetchCategory = async () => {
     try {
-      const response = await apiClient("GET", `/api/subCategory/all`)
+      const response = await apiClient("GET", `/api/category`)
       if (response.ok) setCategories(response.data)
     } catch (error: any) {
       console.error(error.message)
@@ -64,7 +56,7 @@ export function ProductFilters({ setFilters, setPage }: any) {
     <div className="space-y-6">
       <div className="space-y-4">
         <h3 className="font-medium">Filters</h3>
-        <Accordion type="multiple" defaultValue={["categories", "price", "colors"]}>
+        <Accordion type="multiple" defaultValue={["categories", "price"]}>
           <AccordionItem value="categories">
             <AccordionTrigger>Categories</AccordionTrigger>
             <AccordionContent>
@@ -109,23 +101,6 @@ export function ProductFilters({ setFilters, setPage }: any) {
               </div>
             </AccordionContent>
           </AccordionItem>
-
-          {/* <AccordionItem value="colors">
-            <AccordionTrigger>Colors</AccordionTrigger>
-            <AccordionContent>
-              <div className="space-y-2">
-                {["red", "blue", "green", "black", "white"].map((color) => (
-                  <div key={color} className="flex items-center space-x-2">
-                    <Checkbox
-                      checked={selectedColors.includes(color)}
-                      onCheckedChange={() => handleColorChange(color)}
-                    />
-                    <Label className="capitalize">{color}</Label>
-                  </div>
-                ))}
-              </div>
-            </AccordionContent>
-          </AccordionItem> */}
         </Accordion>
 
         <div className="space-y-2 pt-4">
@@ -134,7 +109,7 @@ export function ProductFilters({ setFilters, setPage }: any) {
           checked={isGift}
           onCheckedChange={() => setIsGift(!isGift)}
         />
-        <Label>Gift Items</Label>
+        <Label>Tech Items</Label>
       </div>
     </div>
       </div>

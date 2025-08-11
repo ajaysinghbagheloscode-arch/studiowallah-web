@@ -15,17 +15,22 @@ export default function ProductsPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useState({})
+  const [limit, setLimit] = useState(6)
 
   const handlePageChange = (e: any, value: number) => {
     setPage(value)
   }
-
+  const handleLimitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newLimit = parseInt(e.target.value)
+    setLimit(newLimit)
+    setPage(1)
+  }
   const fetchProducts = async () => {
     try {
       const body = {
         ...filters,
         page,
-        limit: 6
+        limit
       }
       const res = await apiClient("POST", `/api/product/filter`, body)
       console.log("444",res)
@@ -41,7 +46,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
     fetchProducts()
-  }, [page, filters])
+  }, [page, filters, limit])
 
   return (
     <div className="container px-4 md:px-6 py-6">
@@ -52,6 +57,17 @@ export default function ProductsPage() {
             <p className="text-muted-foreground">Browse our collection of unique and thoughtful tech</p>
           </div>
           <div className="flex items-center gap-2">
+            <select
+              value={limit}
+              onChange={handleLimitChange}
+              className="border rounded px-2 py-1"
+            >
+              {[5, 10, 15, 20].map((num) => (
+                <option key={num} value={num}>
+                  {num} per page
+                </option>
+              ))}
+            </select>
             <Button variant="outline" size="sm" className="md:hidden">
               <Filter className="h-4 w-4 mr-2" />
               Filter
