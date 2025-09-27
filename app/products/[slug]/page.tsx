@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, Star } from "lucide-react"
+import { ArrowLeft, Star, Download } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ProductGallery } from "@/components/product-gallery"
-import { ProductQuantitySelector } from "@/components/product-quantity-selector"
 import { ProductReviews } from "@/components/product-reviews"
 import { ProductAddToCart } from "@/components/product-add-to-cart"
 import { ProductAddToWishlist } from "@/components/product-add-to-wishlist"
@@ -15,35 +14,27 @@ import { useParams } from "next/navigation"
 import { apiClient } from "@/utils/FetchNodeServices"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
-
-type Product = {
-  _id: string
-  title: string
-  description: string
-  images: string[]
-  category: {
-    _id: string
-    name: string
-  }
-  stock: number
-  reviews: string[]
-  createdAt: string
-  updatedAt: string
-}
+import { Product } from "@/types"
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion"
+import { Button } from "@/components/ui/button"
 
 export default function ProductPageClient() {
-  const { id } = useParams()
+  const { slug } = useParams()
   const [product, setProduct] = useState<Product | null>(null)
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([])
 
-  const fetchSpecificProductByProductid = async () => {
+  const fetchSpecificProductByProductSlug = async () => {
     try {
-      const res = await apiClient("GET", `/api/product/${id}`, null)
+      const res = await apiClient("GET", `/api/product/slug/${slug}`, null)
       const resRelatedProducts = await apiClient("GET", `/api/product?pagination=true&page=1&limit=4`, null)
 
       if (res.ok) {
         setProduct(res.data)
-        console.log("tjsadoihsoihasodhasod", res.data)
       } else {
         console.error(res.message)
       }
@@ -59,13 +50,12 @@ export default function ProductPageClient() {
   }
 
   useEffect(() => {
-    fetchSpecificProductByProductid()
-  }, [id])
+    fetchSpecificProductByProductSlug()
+  }, [slug])
 
   if (!product) {
     return (
       <div className="container px-4 md:px-6 py-10">
-        {/* Loading skeleton */}
         <ProductSkeletons count={4} />
       </div>
     )
@@ -75,7 +65,7 @@ export default function ProductPageClient() {
     <div className="container px-4 md:px-6 py-6">
       <Link
         href="/products"
-        className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground mb-6"
+        className="inline-flex items-center text-sm font-medium  hover:text-foreground mb-6"
       >
         <ArrowLeft className="mr-1 h-4 w-4" />
         Back to Products
@@ -88,26 +78,38 @@ export default function ProductPageClient() {
           <div className="flex items-center gap-4 mt-2">
             <div className="flex items-center">
               {Array(5).fill(0).map((_, i) => (
-                <Star key={i} className={`h-5 w-5 ${i < 4 ? "fill-primary text-primary" : "fill-muted text-muted-foreground"}`} />
+                <Star key={i} className={`h-5 w-5 ${i < 4 ? "fill-primary text-primary" : "fill-muted "}`} />
               ))}
-              <span className="ml-2 text-sm text-muted-foreground">(24 reviews)</span>
+              <span className="ml-2 text-sm ">(24 reviews)</span>
             </div>
           </div>
 
-          <p className="text-sm text-muted-foreground">In Stock: {product.stock}</p>
-          <p className="text-sm text-muted-foreground">Category: {product.category.name}</p>
+          <p className="text-sm ">In Stock: {product.stock}</p>
+          <p className="text-sm ">Category: {product.category.name}</p>
           <p className="text-md font-bold">₹ {product.price.toFixed(2)}</p>
 
           <Separator />
 
           <div className="space-y-2">
             <h3 className="font-medium">Product Details</h3>
-            <div className="bg-white text-black rounded-lg markdown-content text-muted-foreground">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} children={product?.description}>
+            <div className="bg-white text-black rounded-lg markdown-content ">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {product?.description}
               </ReactMarkdown>
             </div>
           </div>
-          <ProductQuantitySelector />
+
+          {product.pdf && (
+            <div className="pt-4">
+              <Button asChild className="flex items-center gap-2">
+                <a href={product.pdf} target="_blank" rel="noopener noreferrer">
+                  <Download className="h-4 w-4" />
+                  Download Brochure (PDF)
+                </a>
+              </Button>
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row gap-2">
             <ProductAddToCart product={product} />
             <ProductAddToWishlist product={product} />
@@ -116,7 +118,24 @@ export default function ProductPageClient() {
       </div>
 
       <Separator className="my-10" />
-      <ProductReviews productId={id as string} />
+
+      {product.faqs && product.faqs.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold">Frequently Asked Questions ({product.faqs.length})</h2>
+          <Accordion type="single" collapsible className="w-full">
+            {product.faqs.map((faq, index) => (
+              <AccordionItem key={faq._id || index} value={`faq-${index}`}>
+                <AccordionTrigger>{faq.question}</AccordionTrigger>
+                <AccordionContent>{faq.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      )}
+
+      <Separator className="my-10" />
+
+      <ProductReviews slug={slug as string} />
       <Separator className="my-10" />
 
       <div className="space-y-4">

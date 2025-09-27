@@ -9,28 +9,14 @@ import { useCart } from "@/hooks/use-cart"
 import { useWishlist } from "@/hooks/use-wishlist"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
-
-interface Product {
-  _id: string
-  title: string
-  description: string
-  images: string[]
-  category: {
-    _id: string
-    name: string
-  }
-  stock: number
-  reviews: string[]
-  createdAt: string
-  updatedAt: string
-}
+import { Product } from "@/types"
 
 interface ProductCardProps {
   product: Product
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { addToCart } = useCart()
+  // const { addToCart } = useCart()
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist()
   const { toast } = useToast()
   const [inWishlist, setInWishlist] = useState(isInWishlist(product._id))
@@ -56,7 +42,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-lg border bg-background">
-      <Link href={`/products/${product._id}`} className="aspect-square overflow-hidden bg-muted">
+      <Link href={`/products/${product.slug}`} className="aspect-square overflow-hidden bg-muted">
         <img
           src={product.images[0] || "/placeholder.svg?height=400&width=400"}
           alt={product.title}
@@ -90,7 +76,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <Button 
           size="sm" 
           className="mt-2" 
-          onClick={() => router.push(`/products/${product._id}`)}
+          onClick={() => router.push(`/products/${product.slug}`)}
         >
           Browse Product
         </Button>
