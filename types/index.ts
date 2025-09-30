@@ -14,6 +14,18 @@ export interface Product {
   images: string[]
   reviews: Review[]
   price: number;
+  slug: string;
+  category: Category;
+  subCategory: SubCategory;
+  stock: number;
+  pdf: string;
+  faqs: Faq[];
+}
+
+export interface Faq {
+  _id: string;
+  question: string;
+  answer: string;
 }
 
 export interface Review {

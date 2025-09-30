@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast"
 import { apiClient } from "@/utils/FetchNodeServices"
 
 interface ProductReviewsProps {
-  productId: string
+  slug : string
 }
 
 interface Review {
@@ -28,7 +28,7 @@ interface Review {
   updatedAt: string
 }
 
-export function ProductReviews({ productId }: ProductReviewsProps) {
+export function ProductReviews({ slug }: ProductReviewsProps) {
   const { user } = useAuth()
   const { toast } = useToast()
   const [rating, setRating] = useState(0)
@@ -41,21 +41,21 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
   useEffect(() => {
     const fetchReviews = async () => {
       try {
-        const response = await apiClient("GET", `/api/review/product/${productId}`)
+        const response = await apiClient("GET", `/api/review/slug/${slug}`)
         if (response.ok) {
           setReviews(response.data)
         } else {
           toast({
             title: "Error",
-            description: "Failed to fetch reviews",
-            variant: "destructive",
+            description: response.message,
+            variant: "default",
           })
         }
-      } catch (error) {
+      } catch (error: any) {
         toast({
-          title: "Error",
-          description: "Failed to fetch reviews",
-          variant: "destructive",
+          title: "Review Not Found",
+          description: error,
+          variant: "default",
         })
       } finally {
         setIsLoading(false)
@@ -63,7 +63,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
     }
 
     fetchReviews()
-  }, [productId, toast])
+  }, [slug, toast])
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -90,7 +90,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
 
     try {
       const response = await apiClient("POST", "/api/review", {
-        productId,
+        slug,
         rating: rating.toString(),
         comment: reviewText,
       })
@@ -103,7 +103,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
         setRating(0)
         setReviewText("")
         // Refresh reviews after submitting
-        const reviewsResponse = await apiClient("GET", `/api/review/product/${productId}`)
+        const reviewsResponse = await apiClient("GET", `/api/review/slug/${slug}`)
         if (reviewsResponse.ok) {
           setReviews(reviewsResponse.data)
         }
