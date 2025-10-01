@@ -15,6 +15,9 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata = {
   title: "StudioWallah - Find the Perfect Smart Boards",
   description: "Find the perfect smart boards for your needs. Explore our collection of high-quality smart boards designed for creativity and productivity.",
+  icons: {
+    icon: { url: "/swlogo.svg", type: "image/svg+xml" },
+  },
 }
 
 export default function RootLayout({
