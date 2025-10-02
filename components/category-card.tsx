@@ -7,7 +7,7 @@ interface CategoryCardProps {
 
 export function CategoryCard({ category }: CategoryCardProps) {
   return (
-    <Link href={`/categories/${category.id}`} className="group flex flex-col items-center">
+    <Link href={`/categories/${category._id}`} className="group flex flex-col items-center">
       <div className="overflow-hidden rounded-lg bg-muted w-full">
         <img
           src={category.image || "/placeholder.svg?height=200&width=200"}
