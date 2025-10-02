@@ -59,7 +59,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <span className="sr-only">Add to wishlist</span>
       </Button>
       <div className="flex flex-col space-y-1.5 p-4">
-        <Link href={`/products/${product._id}`}>
+        <Link href={`/products/${product.slug}`}>
           <h3 className="font-semibold">{product.title}</h3>
         </Link>
         <div className="flex items-center gap-1">
